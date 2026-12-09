@@ -167,7 +167,7 @@
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
             <div>
-              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code (Berlogo UBI)</h2>
+              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code</h2>
               <p class="text-[11px] text-slate-500">Geser kotak QR ringkas tepat di atas nama pejabat penandatangan</p>
             </div>
             
@@ -1186,7 +1186,7 @@
 
       const font = await pdfLibDoc.embedFont(StandardFonts.Helvetica);
       targetPage.drawText(
-        `Dokumen ini telah ditandatangani secara elektronik oleh ${activeUser.jabatan} (${activeUser.name})`,
+        `Dokumen ini telah ditandatangani secara elektronik melalui E-SIGN UBI`,
         { x: 40, y: 18, size: 7.2, font: font, color: rgb(0.35, 0.35, 0.35) }
       );
 
