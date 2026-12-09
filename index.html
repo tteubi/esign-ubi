@@ -200,7 +200,7 @@
 
             <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
               <canvas id="pdf-render" class="block"></canvas>
-              <!-- Kotak QR Code Draggable dengan Logo UBI Terintegrasi di Tengah -->
+              <!-- Kotak QR Code Draggable dengan Logo UBI Presisi di Tengah -->
               <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
                 <div class="flex flex-col items-center bg-white p-0.5">
                   <canvas id="qr-preview-canvas"></canvas>
@@ -577,7 +577,7 @@
     // =========================================================
     // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v6_ubi_qr_logo_scanner';
+    const USER_DATA_VERSION = 'v7_ubi_qr_centered_logo';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -941,7 +941,7 @@
     }
 
     // =========================================================
-    // 6. GENERATE QR CODE BERLOGO UBI (ECC LEVEL H + 20% LOGO)
+    // 6. GENERATE QR CODE BERLOGO UBI PRESISI DI TENGAH (ECC H)
     // =========================================================
     function buildVerificationUrl() {
       const now = new Date();
@@ -966,23 +966,42 @@
         element: targetCanvas,
         value: verifyUrl,
         size: sizePx,
-        level: 'H', // Level H (30% redundansi) agar logo di tengah tidak mengganggu pemindaian
+        level: 'H',
         background: '#ffffff',
         foreground: '#000000',
         padding: quietPadding
       });
 
-      // Gambar Logo UBI secara presisi di tengah (maks 20% area QR dengan bingkai putih bersih)
+      // Hitung titik tengah presisi berdasarkan dimensi aktual kanvas
       if (loadedLogoImageObj) {
         const ctxQr = targetCanvas.getContext('2d');
-        const innerSize = sizePx - (quietPadding * 2);
-        const logoSize = Math.round(innerSize * 0.21);
-        const pos = Math.round((sizePx - logoSize) / 2);
-        const pad = Math.max(2, Math.round(logoSize * 0.1));
+        const actualW = targetCanvas.width;
+        const actualH = targetCanvas.height;
+        const centerX = actualW / 2;
+        const centerY = actualH / 2;
+
+        const maxBoxSize = Math.round(Math.min(actualW, actualH) * 0.21);
+        const pad = Math.max(3, Math.round(maxBoxSize * 0.12));
+
+        // Pertahankan rasio aspek asli logo agar proporsional & tepat di tengah
+        const natW = loadedLogoImageObj.naturalWidth || maxBoxSize;
+        const natH = loadedLogoImageObj.naturalHeight || maxBoxSize;
+        const ratio = Math.min(maxBoxSize / natW, maxBoxSize / natH);
+        const drawW = Math.round(natW * ratio);
+        const drawH = Math.round(natH * ratio);
+
+        const bgW = drawW + pad * 2;
+        const bgH = drawH + pad * 2;
 
         ctxQr.fillStyle = '#ffffff';
-        ctxQr.fillRect(pos - pad, pos - pad, logoSize + (pad * 2), logoSize + (pad * 2));
-        ctxQr.drawImage(loadedLogoImageObj, pos, pos, logoSize, logoSize);
+        ctxQr.fillRect(Math.round(centerX - bgW / 2), Math.round(centerY - bgH / 2), bgW, bgH);
+        ctxQr.drawImage(
+          loadedLogoImageObj,
+          Math.round(centerX - drawW / 2),
+          Math.round(centerY - drawH / 2),
+          drawW,
+          drawH
+        );
       }
     }
 
@@ -1045,7 +1064,7 @@
       const qrX = (qrDraggable.offsetLeft + 4) * scaleX;
       const qrY = height - ((qrDraggable.offsetTop + 4) * scaleY) - qrH;
 
-      // Render QR Resolusi Tinggi 480x480px berlogo UBI
+      // Render QR Resolusi Tinggi 480x480px berlogo UBI presisi di tengah
       const hiResQrCanvas = document.createElement('canvas');
       renderBrandedQRCanvas(hiResQrCanvas, 480, 22);
 
