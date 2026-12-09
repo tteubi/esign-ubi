@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <!-- Pustaka qrcode-generator berbasis matriks modul presisi (tanpa distorsi DPR) -->
+  <!-- Pustaka qrcode-generator berbasis matriks modul presisi -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <!-- Pustaka html5-qrcode untuk Scan Kamera & Gambar QR Langsung di Browser -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -31,6 +31,32 @@
       cursor: grabbing;
       border-color: #d97706;
     }
+    /* Titik tarik pojok kanan bawah untuk resize langsung dari QR */
+    #qr-resize-handle {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 18px;
+      height: 18px;
+      background: #1d4ed8;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      touch-action: none;
+    }
+    #qr-resize-handle:hover,
+    #qr-resize-handle:active {
+      background: #d97706;
+      transform: scale(1.15);
+    }
     .canvas-scroll-area {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -47,9 +73,9 @@
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-20 md:pb-8 flex flex-col">
 
   <!-- ========================================================= -->
-  <!-- TOP HEADER (ADAPTIF: MODE PUBLIK VS MODE INTERNAL LOGIN)  -->
+  <!-- TOP HEADER (MUNCUL SAAT LOGIN INTERNAL / VERIFIKASI)     -->
   <!-- ========================================================= -->
-  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md sticky top-0 z-50">
+  <header id="main-app-header" class="hidden bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <!-- Identitas Kampus -->
       <div class="flex items-center space-x-2.5 min-w-0">
@@ -62,7 +88,7 @@
         </div>
       </div>
 
-      <!-- Navigasi Desktop (DIBATASI SESUAI ROLE: ADMIN VS PEJABAT) -->
+      <!-- Navigasi Desktop (SESUAI ROLE: ADMIN VS PEJABAT) -->
       <nav id="desktop-internal-nav" class="hidden items-center space-x-1.5 bg-blue-950/50 p-1 rounded-xl border border-blue-700/40">
         <button onclick="switchTab('sign')" id="desk-tab-sign" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm">
           ✍️ Buat TTE
@@ -70,7 +96,6 @@
         <button onclick="switchTab('verify')" id="desk-tab-verify" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
           🔍 Verifikasi QR
         </button>
-        <!-- Tab Khusus Master Admin -->
         <button onclick="switchTab('admin')" id="desk-tab-admin" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
           🛡️ Kelola User & Log
         </button>
@@ -78,9 +103,9 @@
 
       <!-- Tombol Akses -->
       <div class="flex items-center space-x-2 shrink-0">
-        <button id="btn-public-login" onclick="openLoginModal()" class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow transition">
+        <button id="btn-public-login" onclick="showLoginLanding()" class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow transition">
           <span>🔒</span>
-          <span>Login</span>
+          <span>Halaman Login UBI</span>
         </button>
 
         <div id="authenticated-header-box" class="hidden flex items-center space-x-2">
@@ -96,6 +121,67 @@
       </div>
     </div>
   </header>
+
+  <!-- ========================================================= -->
+  <!-- HALAMAN BERANDA UTAMA: HALAMAN LOGIN RESMI E-SIGN UBI     -->
+  <!-- ========================================================= -->
+  <main id="view-login-landing" class="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+      <!-- Strip Emas Kampus -->
+      <div class="h-2.5 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500"></div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Logo & Identitas Institusi -->
+        <div class="text-center space-y-2.5">
+          <div class="w-20 h-20 mx-auto bg-white rounded-2xl p-1.5 shadow-md border border-slate-100 flex items-center justify-center">
+            <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
+          </div>
+          <div>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-blue-50 text-blue-900 text-[10px] font-extrabold tracking-widest uppercase border border-blue-200">
+              Portal Resmi Tanda Tangan Elektronik
+            </span>
+            <h1 class="font-black text-2xl text-blue-950 tracking-tight mt-1.5">E-SIGN UBI</h1>
+            <p class="text-xs font-semibold text-slate-500">Universitas Bakti Indonesia & Yayasan Puspa Dunia</p>
+          </div>
+        </div>
+
+        <!-- Form Login Utama -->
+        <form onsubmit="handleInternalLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Nomor Induk (NUPTK / NIDN / ID Admin)</label>
+            <input type="text" id="login-id-input" required autocomplete="username" placeholder="Masukkan NUPTK / NIDN / ID Admin" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-700 focus:border-blue-700 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">PIN Keamanan (6 Digit)</label>
+            <input type="password" id="login-pin-input" required maxlength="6" autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-700 focus:border-blue-700 outline-none transition" />
+          </div>
+
+          <p id="login-error-text" class="hidden text-xs font-bold text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 text-center">
+            Nomor Induk atau PIN tidak cocok. Silakan periksa kembali.
+          </p>
+
+          <button type="submit" class="w-full py-3.5 bg-blue-900 hover:bg-blue-800 active:bg-blue-950 text-white font-extrabold rounded-xl text-sm shadow-lg transition flex items-center justify-center space-x-2">
+            <span>🔐</span>
+            <span>Masuk ke Sistem E-SIGN UBI</span>
+          </button>
+        </form>
+
+        <!-- Tautan Sekunder untuk Verifikasi QR Publik -->
+        <div class="pt-4 border-t border-slate-100 text-center space-y-2">
+          <p class="text-[11px] text-slate-500">Menerima surat ber-QR Code dari UBI / Yayasan Puspa Dunia?</p>
+          <button type="button" onclick="openPublicVerifyMode()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200/80 text-blue-950 font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
+            <span>🔍</span>
+            <span>Portal Verifikasi Keaslian QR & Dokumen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-blue-200/70 mt-6 text-center">
+      © 2026 UPT Teknologi Informasi • Universitas Bakti Indonesia Banyuwangi
+    </p>
+  </main>
 
   <!-- ========================================================= -->
   <!-- TAB 1: BUAT TTE & AUTO-STAMPING PDF (INTERNAL TERKUNCI)   -->
@@ -162,13 +248,13 @@
         </div>
       </div>
 
-      <!-- KOLOM KANAN: PRATINJAU PDF & PENGATUR POSISI QR -->
+      <!-- KOLOM KANAN: PRATINJAU PDF & PENGATUR POSISI + UKURAN QR -->
       <div class="lg:col-span-8">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
             <div>
-              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code</h2>
-              <p class="text-[11px] text-slate-500">Geser kotak QR ringkas tepat di atas nama pejabat penandatangan</p>
+              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi & Ukuran TTE QR Code</h2>
+              <p class="text-[11px] text-slate-500">Geser kotak QR ke posisi tanda tangan, lalu tarik titik biru di pojok kanan bawah QR untuk mengatur besar-kecilnya</p>
             </div>
             
             <div id="page-controls" class="hidden flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
@@ -187,8 +273,8 @@
               <button onclick="nudgeQR(5, 0)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 active:bg-blue-200">▶</button>
             </div>
             <div class="flex items-center space-x-2">
-              <label class="font-bold text-blue-950">Ukuran QR:</label>
-              <input type="range" id="qr-size-slider" min="56" max="115" value="76" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
+              <label class="font-bold text-blue-950">Ukuran (<span id="qr-size-label">76</span>px):</label>
+              <input type="range" id="qr-size-slider" min="48" max="140" value="76" oninput="resizeQRPreview(this.value)" class="w-24 sm:w-32 accent-blue-900" />
             </div>
           </div>
 
@@ -196,14 +282,15 @@
             <div id="placeholder-text" class="text-center self-center max-w-xs space-y-2 py-12">
               <div class="text-4xl">📑</div>
               <p class="text-slate-700 font-bold text-sm">Belum Ada Dokumen PDF</p>
-              <p class="text-slate-500 text-xs">Unggah file PDF surat dinas atau klik tombol <b>"Buat Contoh Surat Dinas Otomatis"</b> untuk mulai mengatur posisi QR Code.</p>
+              <p class="text-slate-500 text-xs">Unggah file PDF surat dinas atau klik tombol <b>"Buat Contoh Surat Dinas Otomatis"</b> untuk mulai mengatur posisi & ukuran QR Code.</p>
             </div>
 
             <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
               <canvas id="pdf-render" class="block"></canvas>
-              <!-- Kotak QR Code Draggable Ringkas Tanpa Alas Putih Lebar -->
-              <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
+              <!-- Kotak QR Code Draggable + Handle Resize di Pojok Kanan Bawah -->
+              <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser kotak untuk memindahkan, tarik titik biru di pojok untuk mengubah ukuran">
                 <img id="qr-preview-img" alt="QR TTE UBI" class="block select-none pointer-events-none" style="width: 76px; height: 76px;" />
+                <div id="qr-resize-handle" title="Tarik untuk memperbesar / memperkecil QR">⤡</div>
               </div>
             </div>
           </div>
@@ -215,7 +302,7 @@
   <!-- ========================================================= -->
   <!-- TAB 2: PORTAL VERIFIKASI & PEMINDAI QR / PDF INTERAKTIF   -->
   <!-- ========================================================= -->
-  <main id="view-verify" class="max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
+  <main id="view-verify" class="hidden max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
     <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
       <div class="h-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900"></div>
 
@@ -346,7 +433,7 @@
         <!-- Validasi Keaslian File PDF -->
         <div class="pt-2 border-t border-slate-100">
           <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian File PDF</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda miliki untuk diperiksa keasliannya. </p>
+          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda terima untuk mencocokkan sidik jari kriptografi (Hash SHA-256) dengan registri resmi.</p>
           <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
             <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF (Validasi Hash)</span>
             <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
@@ -508,49 +595,10 @@
   </nav>
 
   <!-- ========================================================= -->
-  <!-- MODAL LOGIN INTERNAL (NUPTK / ID ADMIN + PIN RAHASIA)     -->
-  <!-- ========================================================= -->
-  <div id="login-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center space-x-2.5">
-          <img src="logo-ubi.png" alt="UBI" class="campus-logo-img logo-preserve w-8 h-8" />
-          <div>
-            <h3 class="font-extrabold text-sm text-blue-950">Login Internal E-SIGN UBI</h3>
-            <p class="text-[11px] text-slate-500">Khusus Pejabat & Administrator Kampus</p>
-          </div>
-        </div>
-        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
-      </div>
-
-      <form onsubmit="handleInternalLogin(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk (NUPTK / NIDN / ID Admin)</label>
-          <input type="text" id="login-id-input" required placeholder="Masukkan NUPTK atau ID Admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan (6 Digit)</label>
-          <input type="password" id="login-pin-input" required maxlength="6" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 outline-none" />
-        </div>
-
-        <p id="login-error-text" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200">
-          Nomor Induk atau PIN tidak cocok. Silakan periksa kembali.
-        </p>
-
-        <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-extrabold rounded-xl text-sm shadow transition">
-          🔓 Masuk ke Sistem TTE
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
   <!-- MODAL PRATINJAU DOKUMEN PDF TTE (KHUSUS MASTER ADMIN)     -->
   <!-- ========================================================= -->
   <div id="doc-viewer-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Header Modal -->
       <div class="px-4 sm:px-6 py-3.5 bg-blue-950 text-white flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center space-x-2">
@@ -570,7 +618,6 @@
         </div>
       </div>
 
-      <!-- Konten PDF Ber-TTE -->
       <div class="flex-1 bg-slate-200 relative overflow-hidden flex items-center justify-center">
         <iframe id="viewer-pdf-frame" class="w-full h-full border-0 hidden"></iframe>
         <div id="viewer-no-file-notice" class="hidden max-w-md text-center p-6 bg-white rounded-2xl shadow space-y-3 mx-4">
@@ -614,7 +661,7 @@
     // =========================================================
     // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v9_ubi_matrix_qr_reset_workspace';
+    const USER_DATA_VERSION = 'v10_ubi_login_home_direct_qr_resize';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -708,11 +755,16 @@
     const canvas = document.getElementById('pdf-render');
     const ctx = canvas.getContext('2d');
     const qrDraggable = document.getElementById('qr-draggable');
+    const qrResizeHandle = document.getElementById('qr-resize-handle');
 
     window.addEventListener('DOMContentLoaded', () => {
       initLogoSystem();
-      updateAuthVisibility();
-      parseVerificationFromUrl(window.location.search);
+      const isDirectQrVerify = parseVerificationFromUrl(window.location.search);
+      if (isDirectQrVerify) {
+        openPublicVerifyMode(true);
+      } else {
+        showLoginLanding();
+      }
     });
 
     function parseVerificationFromUrl(searchString) {
@@ -745,8 +797,33 @@
     }
 
     // =========================================================
-    // 4. RESET WORKSPACE & ISOLASI SESI ANTAR-PEJABAT
+    // 4. NAVIGASI HALAMAN LOGIN BERANDA & ISOLASI SESI
     // =========================================================
+    function showLoginLanding() {
+      stopCameraScanner();
+      document.getElementById('login-error-text').classList.add('hidden');
+      document.getElementById('login-id-input').value = '';
+      document.getElementById('login-pin-input').value = '';
+
+      document.getElementById('main-app-header').classList.add('hidden');
+      document.getElementById('view-sign').classList.add('hidden');
+      document.getElementById('view-verify').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('mobile-internal-nav').classList.add('hidden');
+
+      document.getElementById('view-login-landing').classList.remove('hidden');
+    }
+
+    function openPublicVerifyMode(keepResult = false) {
+      document.getElementById('view-login-landing').classList.add('hidden');
+      document.getElementById('main-app-header').classList.remove('hidden');
+      updateAuthVisibility();
+      if (!keepResult) {
+        resetToScannerView();
+      }
+      document.getElementById('view-verify').classList.remove('hidden');
+    }
+
     function resetSigningWorkspace() {
       pdfDoc = null;
       pdfBytes = null;
@@ -758,6 +835,7 @@
       document.getElementById('doc-title').value = '';
       document.getElementById('pdf-upload').value = '';
       document.getElementById('qr-size-slider').value = '76';
+      document.getElementById('qr-size-label').textContent = '76';
 
       document.getElementById('hash-preview-box').classList.add('hidden');
       document.getElementById('current-doc-hash').textContent = '';
@@ -777,18 +855,6 @@
       }
     }
 
-    function openLoginModal() {
-      document.getElementById('login-error-text').classList.add('hidden');
-      document.getElementById('login-id-input').value = '';
-      document.getElementById('login-pin-input').value = '';
-      document.getElementById('login-modal').classList.remove('hidden');
-      document.getElementById('login-id-input').focus();
-    }
-
-    function closeLoginModal() {
-      document.getElementById('login-modal').classList.add('hidden');
-    }
-
     function handleInternalLogin(e) {
       e.preventDefault();
       const inputId = document.getElementById('login-id-input').value.trim().toLowerCase();
@@ -804,10 +870,12 @@
         return;
       }
 
-      // Selalu bersihkan workspace saat akun baru login agar tidak ada sisa dokumen user lain
       resetSigningWorkspace();
       activeUser = matched;
-      closeLoginModal();
+
+      document.getElementById('view-login-landing').classList.add('hidden');
+      document.getElementById('main-app-header').classList.remove('hidden');
+
       updateAuthVisibility();
       syncActiveUserUI();
 
@@ -823,9 +891,8 @@
       stopCameraScanner();
       resetSigningWorkspace();
       activeUser = null;
-      updateAuthVisibility();
       resetToScannerView();
-      switchTab('verify');
+      showLoginLanding();
     }
 
     function updateAuthVisibility() {
@@ -861,13 +928,12 @@
         mobNav.classList.remove('flex');
         document.getElementById('view-sign').classList.add('hidden');
         document.getElementById('view-admin').classList.add('hidden');
-        document.getElementById('view-verify').classList.remove('hidden');
       }
     }
 
     function switchTab(tab) {
       if (!activeUser && (tab === 'sign' || tab === 'admin')) {
-        openLoginModal();
+        showLoginLanding();
         return;
       }
       if (tab === 'admin' && activeUser.role !== 'Master Admin') {
@@ -1013,7 +1079,7 @@
     }
 
     // =========================================================
-    // 6. RENDER QR CODE MODUL PRESISI & LOGO 100% DI TENGAH
+    // 6. RENDER QR CODE MODUL PRESISI, RESIZE LANGSUNG & DRAG
     // =========================================================
     function buildVerificationUrl() {
       const now = new Date();
@@ -1035,13 +1101,11 @@
     function createBrandedQRDataURL(outputSize) {
       const verifyUrl = buildVerificationUrl();
 
-      // Bangun matriks QR langsung dari qrcode-generator dengan Error Correction Level 'H' (30%)
       const qr = qrcode(0, 'H');
       qr.addData(verifyUrl);
       qr.make();
 
       const moduleCount = qr.getModuleCount();
-      // Quiet zone minimal (1 modul) agar tidak ada pinggiran putih lebar yang menutupi teks surat
       const quietModules = 1;
       const totalModules = moduleCount + quietModules * 2;
       const cellSize = Math.max(4, Math.floor(outputSize / totalModules));
@@ -1052,11 +1116,9 @@
       qrCanvas.height = exactCanvasSize;
       const qCtx = qrCanvas.getContext('2d');
 
-      // Isi latar putih tipis tepat seukuran matriks QR
       qCtx.fillStyle = '#ffffff';
       qCtx.fillRect(0, 0, exactCanvasSize, exactCanvasSize);
 
-      // Gambar setiap sel hitam QR secara matematis simetris
       qCtx.fillStyle = '#000000';
       for (let row = 0; row < moduleCount; row++) {
         for (let col = 0; col < moduleCount; col++) {
@@ -1071,7 +1133,6 @@
         }
       }
 
-      // Gambar Logo UBI tepat di titik pusat 50% horizontal & 50% vertikal
       if (loadedLogoImageObj) {
         const matrixPixelSize = moduleCount * cellSize;
         const maxLogoSpan = Math.round(matrixPixelSize * 0.21);
@@ -1108,11 +1169,33 @@
       return qrCanvas.toDataURL('image/png');
     }
 
+    function applyQRDimension(sizePx) {
+      const clamped = Math.max(48, Math.min(140, Math.round(sizePx)));
+      qrSizePx = clamped;
+
+      const previewImg = document.getElementById('qr-preview-img');
+      previewImg.style.width = clamped + 'px';
+      previewImg.style.height = clamped + 'px';
+
+      const slider = document.getElementById('qr-size-slider');
+      const label = document.getElementById('qr-size-label');
+      if (slider) slider.value = clamped;
+      if (label) label.textContent = clamped;
+
+      // Pastikan kotak QR tidak keluar batas kanan/bawah kanvas PDF saat diperbesar
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (wrapper && !wrapper.classList.contains('hidden')) {
+        const maxX = Math.max(0, wrapper.clientWidth - qrDraggable.offsetWidth);
+        const maxY = Math.max(0, wrapper.clientHeight - qrDraggable.offsetHeight);
+        if (qrDraggable.offsetLeft > maxX) qrDraggable.style.left = maxX + 'px';
+        if (qrDraggable.offsetTop > maxY) qrDraggable.style.top = maxY + 'px';
+      }
+    }
+
     function updateQRPreview() {
       if (!activeUser) return;
       const previewImg = document.getElementById('qr-preview-img');
-      previewImg.style.width = qrSizePx + 'px';
-      previewImg.style.height = qrSizePx + 'px';
+      applyQRDimension(qrSizePx);
       previewImg.src = createBrandedQRDataURL(480);
     }
 
@@ -1120,8 +1203,7 @@
     document.getElementById('doc-title').addEventListener('input', () => { if (pdfDoc) updateQRPreview(); });
 
     function resizeQRPreview(val) {
-      qrSizePx = parseInt(val, 10);
-      if (pdfDoc) updateQRPreview();
+      applyQRDimension(parseInt(val, 10));
     }
 
     function nudgeQR(dx, dy) {
@@ -1132,12 +1214,33 @@
       qrDraggable.style.top = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY)) + 'px';
     }
 
-    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    // Interaksi Drag Posisi & Direct Corner Resize pada Kotak QR
+    let dragging = false, resizing = false;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, origSize = 76;
+
     function onDragStart(clientX, clientY) {
-      dragging = true; startX = clientX; startY = clientY;
-      origLeft = qrDraggable.offsetLeft; origTop = qrDraggable.offsetTop;
+      if (resizing) return;
+      dragging = true;
+      startX = clientX;
+      startY = clientY;
+      origLeft = qrDraggable.offsetLeft;
+      origTop = qrDraggable.offsetTop;
     }
-    function onDragMove(clientX, clientY) {
+
+    function onResizeStart(clientX, clientY) {
+      resizing = true;
+      dragging = false;
+      startX = clientX;
+      startY = clientY;
+      origSize = qrSizePx;
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (resizing) {
+        const delta = Math.max(clientX - startX, clientY - startY);
+        applyQRDimension(origSize + delta);
+        return;
+      }
       if (!dragging) return;
       const wrapper = document.getElementById('canvas-wrapper');
       const maxX = wrapper.clientWidth - qrDraggable.offsetWidth;
@@ -1146,12 +1249,40 @@
       qrDraggable.style.top = Math.max(0, Math.min(origTop + (clientY - startY), maxY)) + 'px';
     }
 
-    qrDraggable.addEventListener('mousedown', e => onDragStart(e.clientX, e.clientY));
-    document.addEventListener('mousemove', e => onDragMove(e.clientX, e.clientY));
-    document.addEventListener('mouseup', () => { dragging = false; });
-    qrDraggable.addEventListener('touchstart', e => { if (e.touches.length === 1) onDragStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    document.addEventListener('touchmove', e => { if (dragging && e.touches.length === 1) onDragMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    document.addEventListener('touchend', () => { dragging = false; });
+    function stopPointerActions() {
+      dragging = false;
+      resizing = false;
+    }
+
+    // Event Mouse & Touch untuk Handle Resize Pojok Kanan Bawah
+    qrResizeHandle.addEventListener('mousedown', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      onResizeStart(e.clientX, e.clientY);
+    });
+    qrResizeHandle.addEventListener('touchstart', e => {
+      e.stopPropagation();
+      if (e.touches.length === 1) onResizeStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    // Event Mouse & Touch untuk Geser Kotak QR
+    qrDraggable.addEventListener('mousedown', e => {
+      if (e.target === qrResizeHandle) return;
+      onDragStart(e.clientX, e.clientY);
+    });
+    qrDraggable.addEventListener('touchstart', e => {
+      if (e.target === qrResizeHandle) return;
+      if (e.touches.length === 1) onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    document.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+    document.addEventListener('touchmove', e => {
+      if ((dragging || resizing) && e.touches.length === 1) {
+        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    document.addEventListener('mouseup', stopPointerActions);
+    document.addEventListener('touchend', stopPointerActions);
 
     function arrayBufferToBase64(buffer) {
       let binary = '';
@@ -1179,21 +1310,19 @@
       const qrX = qrDraggable.offsetLeft * scaleX;
       const qrY = height - (qrDraggable.offsetTop * scaleY) - qrH;
 
-      // Render QR Resolusi Tinggi 520px berlogo UBI 100% presisi di tengah
       const qrPngDataUrl = createBrandedQRDataURL(520);
       const embeddedQr = await pdfLibDoc.embedPng(qrPngDataUrl);
       targetPage.drawImage(embeddedQr, { x: qrX, y: qrY, width: qrW, height: qrH });
 
       const font = await pdfLibDoc.embedFont(StandardFonts.Helvetica);
       targetPage.drawText(
-        `Dokumen ini telah ditandatangani secara elektronik melalui E-SIGN UBI`,
+        `Dokumen ini telah ditandatangani secara elektronik oleh ${activeUser.jabatan} (${activeUser.name})`,
         { x: 40, y: 18, size: 7.2, font: font, color: rgb(0.35, 0.35, 0.35) }
       );
 
       const finalPdfBytes = await pdfLibDoc.save();
       const finalStampedHash = await computeSHA256(finalPdfBytes.buffer);
 
-      // Simpan Data URL PDF untuk pratinjau Admin (maksimal 2.5MB agar hemat kuota storage)
       let savedPdfDataUrl = '';
       try {
         if (finalPdfBytes.byteLength < 2600000) {
@@ -1201,7 +1330,6 @@
         }
       } catch (e) {}
 
-      // Unduh otomatis ke perangkat
       const blob = new Blob([finalPdfBytes], { type: 'application/pdf' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1234,12 +1362,10 @@
       try {
         localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs));
       } catch (storageErr) {
-        // Jika storage penuh oleh PDF lama, hapus data PDF arsip terlama lalu simpan ulang
         signedDocs.forEach((item, i) => { if (i > 2) item.pdfDataUrl = ''; });
         try { localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs)); } catch (e2) {}
       }
 
-      // Langsung bersihkan workspace dokumen agar tidak tertinggal untuk user lain
       resetSigningWorkspace();
 
       if (activeUser.role === 'Master Admin') renderAdminPanel();
