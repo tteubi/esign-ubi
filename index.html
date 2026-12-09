@@ -43,206 +43,169 @@
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-20 md:pb-8 flex flex-col">
 
   <!-- ========================================================= -->
-  <!-- GERBANG LOGIN WAJIB (MENGUNCI AKSES PUBLIK)               -->
+  <!-- TOP HEADER (ADAPTIF: MODE PUBLIK VS MODE INTERNAL LOGIN)  -->
   <!-- ========================================================= -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
-      <div class="text-center space-y-2 border-b border-slate-100 pb-4">
-        <div class="w-16 h-16 mx-auto bg-white p-1 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center">
-          <img src="logo-ubi.png" alt="Logo UBI" class="campus-logo-img logo-preserve w-full h-full" />
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Identitas Kampus -->
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0 shadow overflow-hidden">
+          <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
         </div>
-        <h1 class="font-black text-xl text-blue-950 tracking-wide">PORTAL TTE E-SIGN UBI</h1>
-        <p class="text-xs text-slate-500">Universitas Bakti Indonesia & Yayasan Puspa Dunia</p>
+        <div class="truncate">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-wide leading-tight truncate">E-SIGN UBI</h1>
+          <p class="text-[10px] sm:text-xs text-blue-200 truncate">Universitas Bakti Indonesia & Yayasan Puspa Dunia</p>
+        </div>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Akun Pejabat / Administrator</label>
-          <select id="login-user-select" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold bg-slate-50 focus:ring-2 focus:ring-blue-700 outline-none">
-            <!-- Diisi otomatis via JS -->
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan (6 Digit)</label>
-          <input type="password" id="login-pin-input" required maxlength="6" placeholder="Masukkan PIN Anda" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono tracking-widest focus:ring-2 focus:ring-blue-700 outline-none" />
-          <p class="text-[11px] text-slate-400 mt-1">PIN default awal: <span class="font-mono font-bold text-slate-600">123456</span> (dapat diubah oleh Admin)</p>
-        </div>
-
-        <p id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl text-center">
-          PIN keamanan salah. Silakan periksa kembali PIN Anda.
-        </p>
-
-        <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 active:bg-blue-950 text-white font-extrabold rounded-xl text-sm shadow-md transition">
-          🔐 Masuk ke Sistem TTE
+      <!-- Navigasi Desktop (HANYA MUNCUL JIKA SUDAH LOGIN INTERNAL) -->
+      <nav id="desktop-internal-nav" class="hidden items-center space-x-1.5 bg-blue-950/50 p-1 rounded-xl border border-blue-700/40">
+        <button onclick="switchTab('sign')" id="desk-tab-sign" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm">
+          ✍️ Buat TTE
         </button>
-      </form>
-
-      <div class="pt-2 border-t border-slate-100 text-center">
-        <button type="button" onclick="openPublicVerifyOnly()" class="text-xs font-bold text-blue-700 hover:underline">
-          🔍 Buka Halaman Cek / Verifikasi Keaslian Dokumen (Publik)
+        <button onclick="switchTab('verify')" id="desk-tab-verify" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
+          🔍 Verifikasi QR
         </button>
-      </div>
-    </div>
-  </div>
+        <button onclick="switchTab('admin')" id="desk-tab-admin" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
+          🛡️ Kelola User & Log
+        </button>
+      </nav>
 
-  <!-- ========================================================= -->
-  <!-- WRAPPER APLIKASI UTAMA (TERSEMBUNYI SEBELUM LOGIN)        -->
-  <!-- ========================================================= -->
-  <div id="app-shell" class="hidden flex-1 flex flex-col">
+      <!-- Tombol Akses: Belum Login = Tombol Login Internal | Sudah Login = Profil & Keluar -->
+      <div class="flex items-center space-x-2 shrink-0">
+        <!-- Status Publik (Terkunci) -->
+        <button id="btn-public-login" onclick="openLoginModal()" class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow transition">
+          <span>🔒</span>
+          <span>Login Internal UBI</span>
+        </button>
 
-    <!-- TOP HEADER -->
-    <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md sticky top-0 z-50">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center space-x-2.5 min-w-0">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0 shadow overflow-hidden">
-            <img src="logo-ubi.png" alt="Logo UBI" class="campus-logo-img logo-preserve w-full h-full" />
-          </div>
-          <div class="truncate">
-            <h1 class="font-extrabold text-sm sm:text-base tracking-wide leading-tight truncate">E-SIGN UBI</h1>
-            <p class="text-[10px] sm:text-xs text-blue-200 truncate">Universitas Bakti Indonesia & Yayasan Puspa Dunia</p>
-          </div>
-        </div>
-
-        <!-- Navigasi Desktop -->
-        <nav id="desktop-nav" class="hidden md:flex items-center space-x-1.5 bg-blue-950/50 p-1 rounded-xl border border-blue-700/40">
-          <button onclick="switchTab('sign')" id="desk-tab-sign" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm">
-            ✍️ Buat TTE
-          </button>
-          <button onclick="switchTab('verify')" id="desk-tab-verify" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
-            🔍 Verifikasi QR
-          </button>
-          <button onclick="switchTab('admin')" id="desk-tab-admin" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
-            🛡️ Kelola User & Log
-          </button>
-        </nav>
-
-        <!-- Info Akun & Tombol Keluar / Login -->
-        <div class="flex items-center space-x-2 shrink-0">
-          <div id="header-user-box" class="hidden sm:block text-right leading-tight">
-            <p id="header-user-name" class="text-xs font-bold text-white max-w-[190px] truncate">-</p>
+        <!-- Status Terotentikasi -->
+        <div id="authenticated-header-box" class="hidden flex items-center space-x-2">
+          <div class="hidden sm:block text-right leading-tight">
+            <p id="header-user-name" class="text-xs font-bold text-white max-w-[180px] truncate">-</p>
             <span id="header-user-role" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">-</span>
           </div>
-          <button id="btn-logout-or-login" onclick="logoutUser()" class="flex items-center space-x-1 bg-red-600/90 hover:bg-red-600 px-3 py-1.5 rounded-xl text-xs font-bold text-white transition shadow-xs">
+          <button onclick="logoutInternal()" class="flex items-center space-x-1 bg-red-600/90 hover:bg-red-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold transition">
             <span>🚪</span>
-            <span id="logout-btn-text">Keluar</span>
+            <span>Keluar</span>
           </button>
         </div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- ========================================================= -->
-    <!-- TAB 1: BUAT TTE & AUTO-STAMPING PDF (KHUSUS LOGIN)        -->
-    <!-- ========================================================= -->
-    <main id="view-sign" class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1">
-      <div id="admin-sign-notice" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3">
-        <div>
-          <span class="font-bold">Mode Master Admin:</span> Anda masuk sebagai Administrator Sistem. Untuk membubuhkan TTE surat dinas, silakan keluar dan masuk menggunakan akun Pejabat.
-        </div>
-        <button onclick="logoutUser()" class="shrink-0 px-3 py-1.5 bg-amber-500 text-white font-bold rounded-lg text-xs">Ganti ke Pejabat</button>
+  <!-- ========================================================= -->
+  <!-- TAB 1: BUAT TTE & AUTO-STAMPING PDF (TERKUNCI / INTERNAL) -->
+  <!-- ========================================================= -->
+  <main id="view-sign" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1">
+    <div id="admin-sign-notice" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3">
+      <div>
+        <span class="font-bold">Mode Master Admin:</span> Anda masuk sebagai Administrator Sistem. Untuk menandatangani surat dinas, silakan keluar dan masuk menggunakan NUPTK & PIN Pejabat penandatangan.
       </div>
+      <button onclick="logoutInternal()" class="shrink-0 px-3 py-1.5 bg-amber-600 text-white font-bold rounded-lg text-xs">Ganti Akun</button>
+    </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-        <!-- KOLOM KIRI -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">1. Identitas & Naskah</h2>
-              <span id="role-badge-card" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">-</span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+      <!-- KOLOM KIRI: FORM DETAIL & PEJABAT -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="font-extrabold text-sm sm:text-base text-blue-950">1. Identitas & Naskah</h2>
+            <span id="role-badge-card" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">-</span>
+          </div>
+
+          <!-- Kartu Pejabat Penandatangan Aktif -->
+          <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-xl border border-blue-100 space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan Terotentikasi</span>
+            <p id="signer-name-display" class="font-extrabold text-slate-900 text-sm">-</p>
+            <p id="signer-id-display" class="text-xs font-mono text-slate-600">-</p>
+            <p id="signer-title-display" class="text-xs text-slate-600">-</p>
+            <p id="signer-unit-display" class="text-[11px] text-slate-500">-</p>
+          </div>
+
+          <!-- Input Metadata Surat -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Naskah / Surat</label>
+              <input type="text" id="doc-number" placeholder="Contoh: 108/REK/UBI/XII/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
             </div>
 
-            <!-- Kartu Pejabat -->
-            <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-xl border border-blue-100 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan Aktif</span>
-              <p id="signer-name-display" class="font-extrabold text-slate-900 text-sm">-</p>
-              <p id="signer-id-display" class="text-xs font-mono text-slate-600">-</p>
-              <p id="signer-title-display" class="text-xs text-slate-600">-</p>
-              <p id="signer-unit-display" class="text-[11px] text-slate-500">-</p>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Perihal / Judul Dokumen</label>
+              <input type="text" id="doc-title" placeholder="Contoh: Surat Keputusan Yudisium" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
             </div>
 
-            <!-- Input Metadata -->
-            <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Naskah / Surat</label>
-                <input type="text" id="doc-number" placeholder="Contoh: 108/REK/UBI/XII/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Perihal / Judul Dokumen</label>
-                <input type="text" id="doc-title" placeholder="Contoh: Surat Keputusan Yudisium" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Dokumen (PDF)</label>
-                <input type="file" id="pdf-upload" accept="application/pdf" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer border border-slate-200 rounded-xl p-1 bg-slate-50" />
-              </div>
-
-              <button onclick="generateSamplePDF()" type="button" class="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                <span>📄</span> Buat Contoh Surat Dinas Otomatis
-              </button>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Dokumen (PDF)</label>
+              <input type="file" id="pdf-upload" accept="application/pdf" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer border border-slate-200 rounded-xl p-1 bg-slate-50" />
             </div>
 
-            <!-- Preview Hash -->
-            <div id="hash-preview-box" class="hidden bg-slate-900 text-slate-100 p-3 rounded-xl space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-semibold text-slate-400 uppercase">SHA-256 Hash Naskah</span>
-                <span class="text-[10px] text-emerald-400 font-bold">● Terenkripsi</span>
-              </div>
-              <p id="current-doc-hash" class="text-[11px] font-mono text-amber-300 break-all"></p>
-            </div>
-
-            <button onclick="stampAndDownloadPDF()" id="btn-stamp" disabled class="w-full py-3 px-4 bg-blue-900 hover:bg-blue-800 active:bg-blue-950 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span>🔏</span>
-              <span>Sahkan & Unduh PDF Ber-TTE</span>
+            <button onclick="generateSamplePDF()" type="button" class="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+              <span>📄</span> Buat Contoh Surat Dinas Otomatis
             </button>
           </div>
+
+          <!-- Preview Hash SHA-256 -->
+          <div id="hash-preview-box" class="hidden bg-slate-900 text-slate-100 p-3 rounded-xl space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-slate-400 uppercase">SHA-256 Hash Naskah</span>
+              <span class="text-[10px] text-emerald-400 font-bold">● Terenkripsi</span>
+            </div>
+            <p id="current-doc-hash" class="text-[11px] font-mono text-amber-300 break-all"></p>
+          </div>
+
+          <!-- Tombol Eksekusi Stamping -->
+          <button onclick="stampAndDownloadPDF()" id="btn-stamp" disabled class="w-full py-3 px-4 bg-blue-900 hover:bg-blue-800 active:bg-blue-950 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>🔏</span>
+            <span>Sahkan & Unduh PDF Ber-TTE</span>
+          </button>
         </div>
+      </div>
 
-        <!-- KOLOM KANAN: PRATINJAU PDF -->
-        <div class="lg:col-span-8">
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <div>
-                <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code</h2>
-                <p class="text-[11px] text-slate-500">Geser kotak QR ke atas nama pejabat sebelum klik Sahkan</p>
-              </div>
-              
-              <div id="page-controls" class="hidden flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
-                <button onclick="changePage(-1)" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg font-bold shadow-xs">◀</button>
-                <span id="page-info" class="px-2 font-bold text-slate-700">Hal 1 / 1</span>
-                <button onclick="changePage(1)" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg font-bold shadow-xs">▶</button>
-              </div>
+      <!-- KOLOM KANAN: PRATINJAU PDF & PENGATUR POSISI QR -->
+      <div class="lg:col-span-8">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code</h2>
+              <p class="text-[11px] text-slate-500">Geser dengan jari/mouse atau gunakan tombol arah di bawah</p>
+            </div>
+            
+            <div id="page-controls" class="hidden flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+              <button onclick="changePage(-1)" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg font-bold shadow-xs">◀</button>
+              <span id="page-info" class="px-2 font-bold text-slate-700">Hal 1 / 1</span>
+              <button onclick="changePage(1)" class="px-2.5 py-1 bg-white hover:bg-slate-50 rounded-lg font-bold shadow-xs">▶</button>
+            </div>
+          </div>
+
+          <div id="qr-precision-bar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-blue-50/80 border border-blue-100 p-2.5 rounded-xl text-xs">
+            <div class="flex items-center space-x-1">
+              <span class="font-bold text-blue-950 mr-1">Geser Presisi:</span>
+              <button onclick="nudgeQR(-10, 0)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 active:bg-blue-200">◀</button>
+              <button onclick="nudgeQR(0, -10)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 active:bg-blue-200">▲</button>
+              <button onclick="nudgeQR(0, 10)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 active:bg-blue-200">▼</button>
+              <button onclick="nudgeQR(10, 0)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100 active:bg-blue-200">▶</button>
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="font-bold text-blue-950">Ukuran QR:</label>
+              <input type="range" id="qr-size-slider" min="65" max="125" value="88" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
+            </div>
+          </div>
+
+          <div id="pdf-container" class="canvas-scroll-area relative bg-slate-200/80 rounded-xl flex justify-center items-start min-h-[420px] sm:min-h-[540px] p-2 sm:p-4 border border-slate-300/80">
+            <div id="placeholder-text" class="text-center self-center max-w-xs space-y-2 py-12">
+              <div class="text-4xl">📑</div>
+              <p class="text-slate-700 font-bold text-sm">Belum Ada Dokumen PDF</p>
+              <p class="text-slate-500 text-xs">Unggah file PDF surat dinas atau klik tombol <b>"Buat Contoh Surat Dinas Otomatis"</b> untuk mulai mengatur posisi QR Code.</p>
             </div>
 
-            <div id="qr-precision-bar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-blue-50/80 border border-blue-100 p-2.5 rounded-xl text-xs">
-              <div class="flex items-center space-x-1">
-                <span class="font-bold text-blue-950 mr-1">Geser Presisi:</span>
-                <button onclick="nudgeQR(-10, 0)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">◀</button>
-                <button onclick="nudgeQR(0, -10)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">▲</button>
-                <button onclick="nudgeQR(0, 10)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">▼</button>
-                <button onclick="nudgeQR(10, 0)" class="w-7 h-7 bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">▶</button>
-              </div>
-              <div class="flex items-center space-x-2">
-                <label class="font-bold text-blue-950">Ukuran QR:</label>
-                <input type="range" id="qr-size-slider" min="65" max="120" value="85" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
-              </div>
-            </div>
-
-            <div id="pdf-container" class="canvas-scroll-area relative bg-slate-200/80 rounded-xl flex justify-center items-start min-h-[420px] sm:min-h-[540px] p-2 sm:p-4 border border-slate-300/80">
-              <div id="placeholder-text" class="text-center self-center max-w-xs space-y-2 py-12">
-                <div class="text-4xl">📑</div>
-                <p class="text-slate-700 font-bold text-sm">Belum Ada Dokumen PDF</p>
-                <p class="text-slate-500 text-xs">Unggah file PDF surat dinas atau klik tombol <b>"Buat Contoh Surat Dinas Otomatis"</b>.</p>
-              </div>
-
-              <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
-                <canvas id="pdf-render" class="block"></canvas>
-                <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
-                  <div class="relative flex items-center justify-center bg-white">
-                    <div id="qr-code-visual"></div>
-                    <div id="qr-logo-badge" class="absolute bg-white p-0.5 flex items-center justify-center pointer-events-none">
-                      <img src="logo-ubi.png" alt="UBI" class="campus-logo-img logo-preserve w-full h-full" />
-                    </div>
+            <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
+              <canvas id="pdf-render" class="block"></canvas>
+              <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
+                <div class="relative flex items-center justify-center bg-white p-1">
+                  <div id="qr-code-visual"></div>
+                  <div id="qr-logo-badge" class="absolute bg-white p-0.5 flex items-center justify-center pointer-events-none">
+                    <img src="logo-ubi.png" alt="UBI" class="campus-logo-img logo-preserve w-full h-full" />
                   </div>
                 </div>
               </div>
@@ -250,247 +213,304 @@
           </div>
         </div>
       </div>
-    </main>
+    </div>
+  </main>
 
-    <!-- ========================================================= -->
-    <!-- TAB 2: HALAMAN VERIFIKASI PUBLIK (GAYA SRIKANDI)          -->
-    <!-- ========================================================= -->
-    <main id="view-verify" class="hidden max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
-      <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-        <div class="h-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900"></div>
+  <!-- ========================================================= -->
+  <!-- TAB 2: PORTAL VERIFIKASI PUBLIK (HALAMAN UTAMA DEFAULT)   -->
+  <!-- ========================================================= -->
+  <main id="view-verify" class="max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <!-- Strip Atas Biru khas SRIKANDI -->
+      <div class="h-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900"></div>
 
-        <div class="px-5 pt-6 pb-5 text-center space-y-2.5 border-b border-slate-100">
-          <div class="w-20 h-20 mx-auto flex items-center justify-center">
-            <img src="logo-ubi.png" alt="Logo UBI" class="campus-logo-img logo-preserve w-full h-full" />
-          </div>
-          <h2 class="font-black text-red-800 tracking-wider text-xl">E-SIGN UBI</h2>
-          <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider leading-relaxed">
-            NASKAH DINAS INI DIKELOLA DENGAN APLIKASI<br>
-            <span class="text-slate-950 text-xs sm:text-sm font-extrabold">SISTEM TANDA TANGAN ELEKTRONIK TERINTEGRASI</span><br>
-            <span id="verify-header-org">UNIVERSITAS BAKTI INDONESIA</span>
+      <!-- Header Logo & Judul -->
+      <div class="px-5 pt-6 pb-5 text-center space-y-2.5 border-b border-slate-100">
+        <div class="w-20 h-20 mx-auto flex items-center justify-center">
+          <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
+        </div>
+        <h2 class="font-black text-red-800 tracking-wider text-xl">E-SIGN UBI</h2>
+        <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider leading-relaxed">
+          PORTAL VERIFIKASI KEABSAHAN NASKAH DINAS<br>
+          <span class="text-slate-950 text-xs sm:text-sm font-extrabold">SISTEM TANDA TANGAN ELEKTRONIK TERINTEGRASI</span><br>
+          <span id="verify-header-org">UNIVERSITAS BAKTI INDONESIA</span>
+        </p>
+      </div>
+
+      <!-- Kondisi 1: Diakses Tanpa Scan QR (Tampilan Portal Publik Aman) -->
+      <div id="verify-standby-state" class="p-6 space-y-4 text-center">
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
+          <div class="text-3xl">🛡️</div>
+          <h3 class="font-extrabold text-sm text-blue-950">Portal Verifikasi Resmi</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Halaman ini digunakan untuk memvalidasi keaslian tanda tangan elektronik pada dokumen resmi <b>Universitas Bakti Indonesia</b> dan <b>Yayasan Puspa Dunia</b>.
+          </p>
+          <p class="text-[11px] text-blue-800 font-semibold pt-1">
+            Silakan pindai (scan) QR Code yang tertera pada dokumen PDF menggunakan kamera ponsel Anda untuk menampilkan detail pengesahan.
           </p>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-5">
-          <div id="verify-status-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</div>
+        <div class="pt-2 border-t border-slate-100 text-left">
+          <p class="text-[11px] text-slate-500 text-center">
+            Pejabat atau Staf Internal UBI? Klik tombol <b>"🔒 Login Internal UBI"</b> di pojok kanan atas untuk masuk ke sistem penerbitan TTE.
+          </p>
+        </div>
+      </div>
+
+      <!-- Kondisi 2: Diakses Melalui Scan QR Code (Detail Dokumen Terverifikasi) -->
+      <div id="verify-result-state" class="hidden p-5 sm:p-6 space-y-5">
+        <div id="verify-status-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</div>
+          <div>
+            <p class="text-xs font-extrabold text-emerald-900">DOKUMEN TERVERIFIKASI SAH</p>
+            <p class="text-[11px] text-emerald-700">Tanda tangan elektronik tercatat pada registri resmi institusi.</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-100/90 p-3.5 rounded-2xl border border-slate-200/80">
+          <p class="text-xs font-semibold text-slate-500 mb-1">Nilai Hash</p>
+          <p id="verify-hash" class="font-mono text-xs sm:text-sm font-bold text-red-600 break-all leading-snug">-</p>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold text-slate-800 mb-2.5">Naskah ini telah tertandatangani oleh :</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3.5">
+            <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-lg shrink-0">👤</div>
+              <div class="min-w-0">
+                <p id="verify-signer-name" class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">-</p>
+                <p id="verify-signer-id" class="text-xs text-slate-500 font-mono mt-0.5">-</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-y-2.5 text-xs sm:text-[13px]">
+              <div class="col-span-4 text-slate-500">Jabatan</div>
+              <div id="verify-jabatan" class="col-span-8 font-semibold text-slate-800">: -</div>
+
+              <div class="col-span-4 text-slate-500">Unit Kerja</div>
+              <div id="verify-unit" class="col-span-8 font-semibold text-slate-800">: -</div>
+
+              <div class="col-span-4 text-slate-500">Instansi</div>
+              <div id="verify-instansi" class="col-span-8 font-semibold text-slate-800">: -</div>
+
+              <div class="col-span-4 text-slate-500">Nomor Surat</div>
+              <div id="verify-number" class="col-span-8 font-semibold text-slate-800">: -</div>
+
+              <div class="col-span-4 text-slate-500">Perihal</div>
+              <div id="verify-title" class="col-span-8 font-semibold text-slate-800">: -</div>
+
+              <div class="col-span-4 text-slate-500">Ditandatangani pada</div>
+              <div id="verify-date" class="col-span-8 font-semibold text-slate-800">: -</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian Naskah</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah naskah dinas (PDF asli sebelum di-stamp) yang Anda miliki untuk diperiksa keaslian nilai hash-nya.</p>
+          <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
+            <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF (Validasi Hash)</span>
+            <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
+          </label>
+          <p id="file-validation-result" class="text-xs font-bold mt-2.5 text-center"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: PANEL MASTER ADMIN (TERKUNCI / INTERNAL)           -->
+  <!-- ========================================================= -->
+  <main id="view-admin" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1 space-y-6">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <p class="text-xs text-slate-500 font-semibold">Total User Terdaftar</p>
+        <p id="stat-users" class="text-2xl font-black text-blue-950 mt-1">6</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <p class="text-xs text-slate-500 font-semibold">Dokumen Disahkan</p>
+        <p id="stat-docs" class="text-2xl font-black text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <p class="text-xs text-slate-500 font-semibold">User Aktif Saat Ini</p>
+        <p id="stat-active-role" class="text-sm sm:text-base font-extrabold text-amber-600 mt-1.5 truncate">-</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <p class="text-xs text-slate-500 font-semibold">Status Keamanan</p>
+        <p class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-1.5">🔒 Terkunci PIN</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
+        <div class="border-b border-slate-100 pb-2.5">
+          <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Manajemen Banyak User (Pejabat & Admin)</h2>
+          <p class="text-[11px] text-slate-500">Hanya Master Admin yang dapat menambah, mengedit, atau menghapus user</p>
+        </div>
+
+        <input type="text" id="user-search-input" oninput="renderAdminPanel()" placeholder="🔍 Cari nama pejabat, NUPTK/NIDN, jabatan, atau unit..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none" />
+
+        <div id="user-list-container" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+
+        <!-- Form CRUD User (Hanya Muncul Jika Login sebagai Master Admin) -->
+        <form id="user-crud-form" onsubmit="saveUserForm(event)" class="hidden pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50/70 p-3.5 rounded-2xl">
+          <div class="flex items-center justify-between">
+            <p id="user-form-title" class="text-xs font-extrabold text-blue-950">+ Tambah User Pejabat Baru</p>
+            <button type="button" id="btn-cancel-edit" onclick="resetUserForm()" class="hidden text-[11px] font-bold text-red-600 hover:underline">Batal Edit</button>
+          </div>
+          
+          <input type="hidden" id="edit-user-id" value="" />
+
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <p class="text-xs font-extrabold text-emerald-900">DOKUMEN TERVERIFIKASI SAH</p>
-              <p class="text-[11px] text-emerald-700">Tanda tangan elektronik tercatat pada registri resmi institusi.</p>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Peran / Role</label>
+              <select id="form-user-role" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="Rektor">Rektor</option>
+                <option value="Wakil Rektor">Wakil Rektor</option>
+                <option value="Ketua Yayasan">Ketua Yayasan</option>
+                <option value="Dekanat">Dekanat / Dekan</option>
+                <option value="Kaprodi / Lembaga">Kaprodi / Kepala Lembaga</option>
+                <option value="Kepala Biro / UPT">Kepala Biro / UPT</option>
+                <option value="Master Admin">Master Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Jenis No. Induk</label>
+              <select id="form-user-idlabel" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="NUPTK">NUPTK</option>
+                <option value="NIDN">NIDN</option>
+                <option value="NIP">NIP</option>
+                <option value="NPK">NPK</option>
+                <option value="ID Admin">ID Admin</option>
+              </select>
             </div>
           </div>
 
-          <div class="bg-slate-100/90 p-3.5 rounded-2xl border border-slate-200/80">
-            <p class="text-xs font-semibold text-slate-500 mb-1">Nilai Hash</p>
-            <p id="verify-hash" class="font-mono text-xs sm:text-sm font-bold text-red-600 break-all leading-snug">-</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nama Lengkap & Gelar</label>
+              <input type="text" id="form-user-name" required placeholder="Contoh: Dr. Andi Wijaya, M.Kom." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nomor NUPTK / NIDN / NIP</label>
+              <input type="text" id="form-user-idnumber" required placeholder="Contoh: 1234567890123456" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+            </div>
           </div>
 
           <div>
-            <p class="text-sm font-bold text-slate-800 mb-2.5">Naskah ini telah tertandatangani oleh :</p>
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3.5">
-              <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
-                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-lg shrink-0">👤</div>
-                <div class="min-w-0">
-                  <p id="verify-signer-name" class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">-</p>
-                  <p id="verify-signer-id" class="text-xs text-slate-500 font-mono mt-0.5">-</p>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-12 gap-y-2.5 text-xs sm:text-[13px]">
-                <div class="col-span-4 text-slate-500">Jabatan</div>
-                <div id="verify-jabatan" class="col-span-8 font-semibold text-slate-800">: -</div>
-
-                <div class="col-span-4 text-slate-500">Unit Kerja</div>
-                <div id="verify-unit" class="col-span-8 font-semibold text-slate-800">: -</div>
-
-                <div class="col-span-4 text-slate-500">Instansi</div>
-                <div id="verify-instansi" class="col-span-8 font-semibold text-slate-800">: -</div>
-
-                <div class="col-span-4 text-slate-500">Nomor Surat</div>
-                <div id="verify-number" class="col-span-8 font-semibold text-slate-800">: -</div>
-
-                <div class="col-span-4 text-slate-500">Perihal</div>
-                <div id="verify-title" class="col-span-8 font-semibold text-slate-800">: -</div>
-
-                <div class="col-span-4 text-slate-500">Ditandatangani pada</div>
-                <div id="verify-date" class="col-span-8 font-semibold text-slate-800">: -</div>
-              </div>
-            </div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Jabatan Lengkap</label>
+            <input type="text" id="form-user-jabatan" required placeholder="Contoh: Dekan Fakultas Teknik Universitas Bakti Indonesia" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
           </div>
 
-          <div class="pt-2 border-t border-slate-100">
-            <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian Naskah</h3>
-            <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF asli (sebelum di-stamp) untuk memverifikasi kesesuaian nilai hash.</p>
-            <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
-              <span class="text-xs font-bold text-blue-800">📄 Pilih file PDF untuk Validasi Hash</span>
-              <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
-            </label>
-            <p id="file-validation-result" class="text-xs font-bold mt-2.5 text-center"></p>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- TAB 3: PANEL KELOLA BANYAK USER & LOG (KHUSUS LOGIN)      -->
-    <!-- ========================================================= -->
-    <main id="view-admin" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1 space-y-6">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-xs text-slate-500 font-semibold">Total User Terdaftar</p>
-          <p id="stat-users" class="text-2xl font-black text-blue-950 mt-1">6</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-xs text-slate-500 font-semibold">Dokumen Disahkan</p>
-          <p id="stat-docs" class="text-2xl font-black text-emerald-700 mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-xs text-slate-500 font-semibold">Peran Anda</p>
-          <p id="stat-active-role" class="text-sm sm:text-base font-extrabold text-amber-600 mt-1.5 truncate">-</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-xs text-slate-500 font-semibold">Keamanan Portal</p>
-          <p class="text-sm sm:text-base font-extrabold text-emerald-700 mt-1.5">PIN Terkunci</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Manajemen User -->
-        <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
-          <div class="border-b border-slate-100 pb-2.5">
-            <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Daftar User Pejabat & Admin</h2>
-            <p class="text-[11px] text-slate-500">Master Admin dapat menambah, mengedit, dan menghapus user</p>
-          </div>
-
-          <input type="text" id="user-search-input" oninput="renderAdminPanel()" placeholder="🔍 Cari nama pejabat, NUPTK, atau jabatan..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none" />
-
-          <div id="user-list-container" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
-
-          <!-- Form CRUD User (Hanya Muncul untuk Master Admin) -->
-          <form id="user-crud-form" onsubmit="saveUserForm(event)" class="hidden pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50/70 p-3.5 rounded-2xl">
-            <div class="flex items-center justify-between">
-              <p id="user-form-title" class="text-xs font-extrabold text-blue-950">+ Tambah User Pejabat Baru</p>
-              <button type="button" id="btn-cancel-edit" onclick="resetUserForm()" class="hidden text-[11px] font-bold text-red-600 hover:underline">Batal Edit</button>
-            </div>
-            
-            <input type="hidden" id="edit-user-id" value="" />
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Peran / Role</label>
-                <select id="form-user-role" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white">
-                  <option value="Rektor">Rektor</option>
-                  <option value="Wakil Rektor">Wakil Rektor</option>
-                  <option value="Ketua Yayasan">Ketua Yayasan</option>
-                  <option value="Dekanat">Dekanat / Dekan</option>
-                  <option value="Kaprodi / Lembaga">Kaprodi / Kepala Lembaga</option>
-                  <option value="Kepala Biro / UPT">Kepala Biro / UPT</option>
-                  <option value="Master Admin">Master Admin</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Jenis No. Induk</label>
-                <select id="form-user-idlabel" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white">
-                  <option value="NUPTK">NUPTK</option>
-                  <option value="NIDN">NIDN</option>
-                  <option value="NIP">NIP</option>
-                  <option value="NPK">NPK</option>
-                  <option value="ID Admin">ID Admin</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nama Lengkap & Gelar</label>
-                <input type="text" id="form-user-name" required placeholder="Nama & Gelar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nomor NUPTK / NIDN</label>
-                <input type="text" id="form-user-idnumber" required placeholder="Nomor Identitas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-              </div>
-            </div>
-
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Jabatan Lengkap</label>
-              <input type="text" id="form-user-jabatan" required placeholder="Contoh: Dekan Fakultas Teknik" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Unit Kerja</label>
+              <input type="text" id="form-user-unit" required placeholder="Contoh: Dekanat / Rektorat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Unit Kerja</label>
-                <input type="text" id="form-user-unit" required placeholder="Contoh: Dekanat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Instansi</label>
-                <select id="form-user-instansi" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white">
-                  <option value="Universitas Bakti Indonesia">Universitas Bakti Indonesia</option>
-                  <option value="Yayasan Puspa Dunia">Yayasan Puspa Dunia</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">PIN Login (6 Digit)</label>
-                <input type="text" id="form-user-pin" required maxlength="6" value="123456" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono bg-white" />
-              </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Instansi</label>
+              <select id="form-user-instansi" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white">
+                <option value="Universitas Bakti Indonesia">Universitas Bakti Indonesia</option>
+                <option value="Yayasan Puspa Dunia">Yayasan Puspa Dunia</option>
+              </select>
             </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">PIN Login (6 Digit)</label>
+              <input type="text" id="form-user-pin" required maxlength="6" value="123456" placeholder="123456" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono bg-white" />
+            </div>
+          </div>
 
-            <button type="submit" id="btn-submit-user" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-xs">
-              + Simpan User Baru
-            </button>
-          </form>
+          <button type="submit" id="btn-submit-user" class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-xs">
+            + Simpan User Baru
+          </button>
+        </form>
+      </div>
 
-          <p id="non-admin-hint" class="text-[11px] text-slate-600 bg-amber-50 p-3 rounded-xl border border-amber-200">
-            🔒 Anda login sebagai Pejabat. Untuk menambah/mengedit user baru, silakan keluar lalu login menggunakan akun <b>Administrator Sistem IT UBI (Master Admin)</b>.
-          </p>
+      <!-- Log Audit Dokumen TTE -->
+      <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 h-fit">
+        <div class="border-b border-slate-100 pb-2.5">
+          <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Riwayat & Log Pengesahan Dokumen</h2>
+          <p class="text-[11px] text-slate-500">Daftar seluruh surat yang telah disahkan dengan QR TTE</p>
         </div>
 
-        <!-- Log Dokumen -->
-        <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 h-fit">
-          <div class="border-b border-slate-100 pb-2.5">
-            <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Riwayat & Log Pengesahan Dokumen</h2>
-            <p class="text-[11px] text-slate-500">Arsip dokumen yang telah disahkan secara elektronik</p>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-2 pr-2">Nomor & Perihal</th>
-                  <th class="py-2 px-2">Penandatangan</th>
-                  <th class="py-2 px-2">Status</th>
-                  <th class="py-2 pl-2 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="doc-log-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-2">Nomor & Perihal</th>
+                <th class="py-2 px-2">Penandatangan</th>
+                <th class="py-2 px-2">Status</th>
+                <th class="py-2 pl-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="doc-log-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
-    </main>
+    </div>
+  </main>
 
-    <!-- BOTTOM NAVIGATION BAR MOBILE -->
-    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-50 grid grid-cols-3 py-1.5">
-      <button onclick="switchTab('sign')" id="mob-tab-sign" class="flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold">
-        <span class="text-lg leading-none">✍️</span>
-        <span class="text-[10px] mt-1">Buat TTE</span>
-      </button>
-      <button onclick="switchTab('verify')" id="mob-tab-verify" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
-        <span class="text-lg leading-none">🔍</span>
-        <span class="text-[10px] mt-1">Verifikasi QR</span>
-      </button>
-      <button onclick="switchTab('admin')" id="mob-tab-admin" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
-        <span class="text-lg leading-none">🛡️</span>
-        <span class="text-[10px] mt-1">User & Log</span>
-      </button>
-    </nav>
+  <!-- ========================================================= -->
+  <!-- BOTTOM NAVIGATION BAR (HANYA MUNCUL JIKA SUDAH LOGIN)      -->
+  <!-- ========================================================= -->
+  <nav id="mobile-internal-nav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-50 grid grid-cols-3 py-1.5">
+    <button onclick="switchTab('sign')" id="mob-tab-sign" class="flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold">
+      <span class="text-lg leading-none">✍️</span>
+      <span class="text-[10px] mt-1">Buat TTE</span>
+    </button>
+    <button onclick="switchTab('verify')" id="mob-tab-verify" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
+      <span class="text-lg leading-none">🔍</span>
+      <span class="text-[10px] mt-1">Verifikasi QR</span>
+    </button>
+    <button onclick="switchTab('admin')" id="mob-tab-admin" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
+      <span class="text-lg leading-none">🛡️</span>
+      <span class="text-[10px] mt-1">User & Log</span>
+    </button>
+  </nav>
 
+  <!-- ========================================================= -->
+  <!-- MODAL LOGIN INTERNAL (NUPTK / ID ADMIN + PIN RAHASIA)     -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <img src="logo-ubi.png" alt="UBI" class="campus-logo-img logo-preserve w-8 h-8" />
+          <div>
+            <h3 class="font-extrabold text-sm text-blue-950">Login Internal E-SIGN UBI</h3>
+            <p class="text-[11px] text-slate-500">Khusus Pejabat & Administrator Kampus</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <form onsubmit="handleInternalLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk (NUPTK / NIDN / ID Admin)</label>
+          <input type="text" id="login-id-input" required placeholder="Masukkan NUPTK atau ID Admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan (6 Digit)</label>
+          <input type="password" id="login-pin-input" required maxlength="6" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+
+        <p id="login-error-text" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200">
+          Nomor Induk atau PIN tidak cocok. Silakan periksa kembali.
+        </p>
+
+        <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-extrabold rounded-xl text-sm shadow transition">
+          🔓 Masuk ke Sistem TTE
+        </button>
+      </form>
+    </div>
   </div>
 
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     // =========================================================
-    // 1. LOGO SYSTEM
+    // 1. PEMUATAN LOGO ASLI UBI
     // =========================================================
     let loadedLogoImageObj = null;
     function initLogoSystem() {
@@ -508,9 +528,9 @@
     }
 
     // =========================================================
-    // 2. DATA USER RESMI & AUTENTIKASI LOGIN WAJIB
+    // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v4_ubi_locked_qrfix';
+    const USER_DATA_VERSION = 'v4_ubi_secure_compact_qr';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -586,7 +606,7 @@
     }
 
     let users = JSON.parse(localStorage.getItem('ubi_tte_users')) || defaultUsers;
-    let activeUser = null; // Wajib null sebelum login!
+    let activeUser = null; // NULL = Mode Publik Terkunci
     let signedDocs = JSON.parse(localStorage.getItem('ubi_tte_docs')) || [];
 
     // =========================================================
@@ -596,116 +616,110 @@
     let currentPage = 1;
     let pdfBytes = null;
     let currentHash = '';
-    let currentDocCode = '';
-    let qrSizePx = 85;
+    let qrSizePx = 88;
     const canvas = document.getElementById('pdf-render');
     const ctx = canvas.getContext('2d');
     const qrDraggable = document.getElementById('qr-draggable');
 
     window.addEventListener('DOMContentLoaded', () => {
       initLogoSystem();
-      populateLoginDropdown();
+      updateAuthVisibility();
 
-      // Cek apakah dibuka dari hasil scan QR Code (?v=... atau ?id=...)
+      // Cek apakah halaman dibuka dari hasil scan QR Code (?v=...)
       const params = new URLSearchParams(window.location.search);
-      const compactData = params.get('v');
-      if (compactData) {
+      const encoded = params.get('v');
+      if (encoded) {
         try {
-          const arr = JSON.parse(decodeURIComponent(escape(atob(compactData))));
-          // Format ringkas array agar QR Code super padat & mudah di-scan
-          const record = {
-            h: arr[0],
-            n: arr[1],
-            t: arr[2],
-            d: arr[3],
-            signerName: arr[4],
-            signerIdLabel: arr[5],
-            signerIdNumber: arr[6],
-            jabatan: arr[7],
-            unit: arr[8],
-            instansi: arr[9],
-            status: arr[10] || 'VALID'
-          };
-          openPublicVerifyOnly(record);
+          const raw = JSON.parse(decodeURIComponent(atob(encoded)));
+          const expandedRecord = expandCompactQRData(raw);
+          populateVerificationPage(expandedRecord);
         } catch (err) {
-          console.error('QR data error', err);
+          console.error('Parameter QR tidak valid', err);
         }
       }
     });
 
-    function populateLoginDropdown() {
-      const select = document.getElementById('login-user-select');
-      select.innerHTML = users.map(u =>
-        `<option value="${u.id}">[${u.role}] ${u.name}</option>`
-      ).join('');
+    // =========================================================
+    // 4. SISTEM OTENTIKASI INTERNAL (GERBANG TERTUTUP)
+    // =========================================================
+    function openLoginModal() {
+      document.getElementById('login-error-text').classList.add('hidden');
+      document.getElementById('login-id-input').value = '';
+      document.getElementById('login-pin-input').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      document.getElementById('login-id-input').focus();
     }
 
-    function handleLogin(e) {
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function handleInternalLogin(e) {
       e.preventDefault();
-      const selectedId = document.getElementById('login-user-select').value;
-      const pinInput = document.getElementById('login-pin-input').value.trim();
-      const found = users.find(u => u.id === selectedId);
+      const inputId = document.getElementById('login-id-input').value.trim().toLowerCase();
+      const inputPin = document.getElementById('login-pin-input').value.trim();
 
-      if (found && pinInput === (found.pin || '123456')) {
-        activeUser = found;
-        document.getElementById('login-error').classList.add('hidden');
-        document.getElementById('login-pin-input').value = '';
-        document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('app-shell').classList.remove('hidden');
-        document.getElementById('desktop-nav').classList.remove('hidden');
-        document.getElementById('mobile-nav').classList.remove('hidden');
-        document.getElementById('header-user-box').classList.remove('hidden');
-        document.getElementById('logout-btn-text').textContent = 'Keluar';
+      const matched = users.find(u =>
+        u.idNumber.toLowerCase() === inputId &&
+        (u.pin || '123456') === inputPin
+      );
 
-        syncActiveUserUI();
-        renderAdminPanel();
-        switchTab(found.role === 'Master Admin' ? 'admin' : 'sign');
-      } else {
-        document.getElementById('login-error').classList.remove('hidden');
+      if (!matched) {
+        document.getElementById('login-error-text').classList.remove('hidden');
+        return;
       }
+
+      activeUser = matched;
+      closeLoginModal();
+      updateAuthVisibility();
+      syncActiveUserUI();
+      renderAdminPanel();
+      switchTab(activeUser.role === 'Master Admin' ? 'admin' : 'sign');
     }
 
-    function logoutUser() {
+    function logoutInternal() {
       activeUser = null;
-      populateLoginDropdown();
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
+      updateAuthVisibility();
+      switchTab('verify');
     }
 
-    // Mode Publik Khusus Scan QR (Terkunci dari fitur Buat TTE & Admin)
-    function openPublicVerifyOnly(recordData = null) {
-      activeUser = null;
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      document.getElementById('desktop-nav').classList.add('hidden');
-      document.getElementById('mobile-nav').classList.add('hidden');
-      document.getElementById('header-user-box').classList.add('hidden');
-      document.getElementById('logout-btn-text').textContent = 'Login Pejabat';
+    function updateAuthVisibility() {
+      const isLoggedIn = Boolean(activeUser);
+      document.getElementById('btn-public-login').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('authenticated-header-box').classList.toggle('hidden', !isLoggedIn);
 
-      ['sign', 'admin'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
-      document.getElementById('view-verify').classList.remove('hidden');
-
-      if (recordData) {
-        populateVerificationPage(recordData);
-      } else if (signedDocs.length > 0) {
-        populateVerificationPage(signedDocs[0]);
+      const deskNav = document.getElementById('desktop-internal-nav');
+      const mobNav = document.getElementById('mobile-internal-nav');
+      if (isLoggedIn) {
+        deskNav.classList.remove('hidden');
+        deskNav.classList.add('md:flex');
+        mobNav.classList.remove('hidden');
+      } else {
+        deskNav.classList.add('hidden');
+        deskNav.classList.remove('md:flex');
+        mobNav.classList.add('hidden');
+        document.getElementById('view-sign').classList.add('hidden');
+        document.getElementById('view-admin').classList.add('hidden');
+        document.getElementById('view-verify').classList.remove('hidden');
       }
     }
 
     function switchTab(tab) {
-      if (!activeUser && tab !== 'verify') {
-        logoutUser();
+      if (!activeUser && (tab === 'sign' || tab === 'admin')) {
+        openLoginModal();
         return;
       }
 
       ['sign', 'verify', 'admin'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        
         const deskBtn = document.getElementById(`desk-tab-${t}`);
         if (deskBtn) {
           deskBtn.className = t === tab
             ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm'
             : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60';
         }
+
         const mobBtn = document.getElementById(`mob-tab-${t}`);
         if (mobBtn) {
           mobBtn.className = t === tab
@@ -730,11 +744,10 @@
       const isAdmin = activeUser.role === 'Master Admin';
       document.getElementById('admin-sign-notice').classList.toggle('hidden', !isAdmin);
       document.getElementById('user-crud-form').classList.toggle('hidden', !isAdmin);
-      document.getElementById('non-admin-hint').classList.toggle('hidden', isAdmin);
     }
 
     // =========================================================
-    // 4. PENGOLAHAN PDF & SHA-256 HASH
+    // 5. PENGOLAHAN PDF & SHA-256 HASH
     // =========================================================
     async function computeSHA256(arrayBuffer) {
       const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
@@ -755,7 +768,7 @@
 
       document.getElementById('hash-preview-box').classList.remove('hidden');
       document.getElementById('current-doc-hash').textContent = currentHash;
-      document.getElementById('btn-stamp').disabled = (activeUser?.role === 'Master Admin');
+      document.getElementById('btn-stamp').disabled = false;
 
       pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
       currentPage = pdfDoc.numPages;
@@ -818,8 +831,10 @@
 
       page.drawText('Yth. Segenap Sivitas Akademika Universitas Bakti Indonesia', { x: 60, y: 665, size: 11, font: fontReg });
       page.drawText('Dengan hormat,', { x: 60, y: 635, size: 11, font: fontReg });
-      page.drawText('Dokumen ini telah ditandatangani secara elektronik menggunakan sistem E-SIGN UBI', { x: 60, y: 610, size: 11, font: fontReg });
-      page.drawText('yang dilengkapi mekanisme validasi QR Code terenkripsi.', { x: 60, y: 593, size: 11, font: fontReg });
+      page.drawText('Sehubungan dengan penerapan transformasi digital tata kelola naskah dinas di lingkungan', { x: 60, y: 610, size: 11, font: fontReg });
+      page.drawText('Universitas Bakti Indonesia Banyuwangi, bersama ini kami sampaikan dokumen resmi', { x: 60, y: 593, size: 11, font: fontReg });
+      page.drawText('yang telah dilengkapi mekanisme validasi Tanda Tangan Elektronik (TTE) berbasis QR Code.', { x: 60, y: 576, size: 11, font: fontReg });
+      page.drawText('Demikian surat ini diterbitkan untuk dapat dipergunakan sebagaimana mestinya.', { x: 60, y: 540, size: 11, font: fontReg });
 
       page.drawText('Banyuwangi, 9 Desember 2026', { x: 315, y: 310, size: 11, font: fontReg });
       page.drawText(`${activeUser.jabatan},`, { x: 315, y: 294, size: 10.5, font: fontReg });
@@ -831,56 +846,66 @@
     }
 
     // =========================================================
-    // 5. QR CODE RESOLUSI TINGGI (MUDAH DI-SCAN KAMERA HP)
+    // 6. GENERATE QR CODE RINGKAS (ANTI-DENSE & MUDAH DI-SCAN)
     // =========================================================
-    function buildCompactVerifyUrl() {
+    function buildCompactQRPayload() {
       const now = new Date();
-      const formattedDate = now.toLocaleDateString('id-ID', {
-        day: 'numeric', month: 'long', year: 'numeric'
-      }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+      const shortDate = now.toLocaleDateString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
 
-      const record = {
+      // Kunci super-singkat agar QR Code tidak padat dan langsung terbaca kamera HP
+      return {
+        u: activeUser.id,
         h: currentHash,
-        n: document.getElementById('doc-number').value || 'Nomor Terlampir',
-        t: document.getElementById('doc-title').value || 'Naskah Dinas',
-        d: formattedDate,
-        signerName: activeUser.name,
-        signerIdLabel: activeUser.idLabel,
-        signerIdNumber: activeUser.idNumber,
-        jabatan: activeUser.jabatan,
-        unit: activeUser.unit,
-        instansi: activeUser.instansi,
-        status: 'VALID'
+        n: (document.getElementById('doc-number').value || 'Nomor Terlampir').substring(0, 40),
+        t: (document.getElementById('doc-title').value || 'Naskah Dinas UBI').substring(0, 50),
+        d: shortDate
       };
+    }
 
-      // Array ringkas agar ukuran teks QR Code lebih pendek dan titik QR lebih besar/mudah di-scan
-      const compactArray = [
-        record.h, record.n, record.t, record.d,
-        record.signerName, record.signerIdLabel, record.signerIdNumber,
-        record.jabatan, record.unit, record.instansi, 'VALID'
-      ];
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compactArray))));
-      const baseUrl = window.location.href.split('?')[0];
-      return { url: `${baseUrl}?v=${encoded}`, record };
+    function expandCompactQRData(raw) {
+      // Cari profil lengkap pejabat dari ID singkat 'u'
+      const foundUser = users.find(usr => usr.id === raw.u);
+      if (foundUser) {
+        return {
+          h: raw.h || '-',
+          n: raw.n || '-',
+          t: raw.t || '-',
+          d: raw.d || '-',
+          signerName: foundUser.name,
+          signerIdLabel: foundUser.idLabel,
+          signerIdNumber: foundUser.idNumber,
+          jabatan: foundUser.jabatan,
+          unit: foundUser.unit,
+          instansi: foundUser.instansi,
+          status: 'VALID'
+        };
+      }
+      // Fallback jika payload format penuh
+      return raw;
     }
 
     function updateQRPreview() {
       if (!activeUser) return;
-      const { url } = buildCompactVerifyUrl();
+      const compactPayload = buildCompactQRPayload();
+      const encoded = btoa(encodeURIComponent(JSON.stringify(compactPayload)));
+      const baseUrl = window.location.href.split('?')[0];
+      const verifyUrl = `${baseUrl}?v=${encoded}`;
 
       const qrBox = document.getElementById('qr-code-visual');
       qrBox.innerHTML = '';
       new QRCode(qrBox, {
-        text: url,
+        text: verifyUrl,
         width: qrSizePx,
         height: qrSizePx,
         colorDark: '#000000',
         colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M // Level M membuat kotak QR lebih renggang & cepat terbaca kamera HP
+        correctLevel: QRCode.CorrectLevel.M // Level M + payload ringkas = titik QR besar & tajam
       });
 
-      // Ukuran logo 20% di tengah agar tidak mengganggu pembacaan QR
       const badge = document.getElementById('qr-logo-badge');
+      // Ukuran logo 20% agar tidak menutupi modul data QR Code
       const badgeSize = Math.round(qrSizePx * 0.20);
       badge.style.width = badgeSize + 'px';
       badge.style.height = badgeSize + 'px';
@@ -898,8 +923,10 @@
       const wrapper = document.getElementById('canvas-wrapper');
       const maxX = wrapper.clientWidth - qrDraggable.offsetWidth;
       const maxY = wrapper.clientHeight - qrDraggable.offsetHeight;
-      qrDraggable.style.left = Math.max(0, Math.min(qrDraggable.offsetLeft + dx, maxX)) + 'px';
-      qrDraggable.style.top = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY)) + 'px';
+      const nextX = Math.max(0, Math.min(qrDraggable.offsetLeft + dx, maxX));
+      const nextY = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY));
+      qrDraggable.style.left = nextX + 'px';
+      qrDraggable.style.top = nextY + 'px';
     }
 
     let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -924,34 +951,29 @@
     document.addEventListener('touchend', () => { dragging = false; });
 
     async function stampAndDownloadPDF() {
-      if (!activeUser || activeUser.role === 'Master Admin') return;
-      const { url, record } = buildCompactVerifyUrl();
-
-      // Render QR Resolusi Tinggi (320x320 px) khusus untuk ditanam ke PDF agar tajam & mudah di-scan
-      const hiResDiv = document.createElement('div');
-      new QRCode(hiResDiv, {
-        text: url,
-        width: 320,
-        height: 320,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
-      const hiResQrCanvas = hiResDiv.querySelector('canvas');
+      if (!activeUser) return;
+      updateQRPreview();
+      const rawQrCanvas = document.querySelector('#qr-code-visual canvas');
+      
+      // Render QR dengan resolusi tinggi (2x) & Quiet Zone putih agar tajam di PDF
+      const scaleFactor = 2;
+      const quietZone = 8;
       const finalCanvas = document.createElement('canvas');
-      finalCanvas.width = 340; // Tambah margin putih (quiet zone) di pinggir QR agar kamera HP langsung fokus
-      finalCanvas.height = 340;
+      finalCanvas.width = (rawQrCanvas.width * scaleFactor) + (quietZone * 2);
+      finalCanvas.height = (rawQrCanvas.height * scaleFactor) + (quietZone * 2);
       const fCtx = finalCanvas.getContext('2d');
+      fCtx.imageSmoothingEnabled = false;
+
+      // Background putih bersih (Quiet Zone wajib untuk scanner QR)
       fCtx.fillStyle = '#ffffff';
-      fCtx.fillRect(0, 0, 340, 340);
-      fCtx.drawImage(hiResQrCanvas, 10, 10, 320, 320);
+      fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+      fCtx.drawImage(rawQrCanvas, quietZone, quietZone, rawQrCanvas.width * scaleFactor, rawQrCanvas.height * scaleFactor);
 
       if (loadedLogoImageObj) {
-        const logoBoxSize = 64; // 20% dari 320px
-        const pos = Math.round((340 - logoBoxSize) / 2);
+        const logoBoxSize = Math.round((rawQrCanvas.width * scaleFactor) * 0.20);
+        const pos = Math.round((finalCanvas.width - logoBoxSize) / 2);
         fCtx.fillStyle = '#ffffff';
-        fCtx.fillRect(pos - 3, pos - 3, logoBoxSize + 6, logoBoxSize + 6);
+        fCtx.fillRect(pos - 2, pos - 2, logoBoxSize + 4, logoBoxSize + 4);
         fCtx.drawImage(loadedLogoImageObj, pos, pos, logoBoxSize, logoBoxSize);
       }
 
@@ -986,18 +1008,22 @@
       link.download = `TTE_UBI_${currentHash.substring(0, 8)}.pdf`;
       link.click();
 
-      signedDocs.unshift(record);
+      const fullRecord = expandCompactQRData(buildCompactQRPayload());
+      signedDocs.unshift(fullRecord);
       localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs));
       renderAdminPanel();
 
-      populateVerificationPage(record);
+      populateVerificationPage(fullRecord);
       switchTab('verify');
     }
 
     // =========================================================
-    // 6. VERIFIKASI & ADMIN PANEL
+    // 7. HALAMAN VERIFIKASI & VALIDASI HASH PDF
     // =========================================================
     function populateVerificationPage(data) {
+      document.getElementById('verify-standby-state').classList.add('hidden');
+      document.getElementById('verify-result-state').classList.remove('hidden');
+
       const orgName = data.instansi || 'Universitas Bakti Indonesia';
       document.getElementById('verify-header-org').textContent = orgName.toUpperCase();
       document.getElementById('verify-hash').textContent = data.h || '-';
@@ -1009,6 +1035,27 @@
       document.getElementById('verify-number').textContent = `: ${data.n || '-'}`;
       document.getElementById('verify-title').textContent = `: ${data.t || '-'}`;
       document.getElementById('verify-date').textContent = `: ${data.d || '-'}`;
+
+      const banner = document.getElementById('verify-status-banner');
+      if (data.status === 'REVOKED') {
+        banner.className = 'bg-red-50 border border-red-200 rounded-2xl p-3 flex items-center space-x-3';
+        banner.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold shrink-0">✕</div>
+          <div>
+            <p class="text-xs font-extrabold text-red-900">DOKUMEN DICABUT (REVOKED)</p>
+            <p class="text-[11px] text-red-700">Keabsahan tanda tangan elektronik dokumen ini telah dibatalkan oleh Admin.</p>
+          </div>
+        `;
+      } else {
+        banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center space-x-3';
+        banner.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</div>
+          <div>
+            <p class="text-xs font-extrabold text-emerald-900">DOKUMEN TERVERIFIKASI SAH</p>
+            <p class="text-[11px] text-emerald-700">Tanda tangan elektronik tercatat pada registri resmi institusi.</p>
+          </div>
+        `;
+      }
     }
 
     async function validateUploadedFile(e) {
@@ -1028,6 +1075,9 @@
       }
     }
 
+    // =========================================================
+    // 8. PANEL MASTER ADMIN (CRUD USER & LOG)
+    // =========================================================
     function renderAdminPanel() {
       if (!activeUser) return;
       document.getElementById('stat-users').textContent = users.length;
@@ -1039,33 +1089,39 @@
         u.name.toLowerCase().includes(query) ||
         u.jabatan.toLowerCase().includes(query) ||
         u.role.toLowerCase().includes(query) ||
+        u.unit.toLowerCase().includes(query) ||
         u.idNumber.toLowerCase().includes(query)
       );
 
       const isAdmin = activeUser.role === 'Master Admin';
       const userListEl = document.getElementById('user-list-container');
-      userListEl.innerHTML = filteredUsers.map(u => `
-        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center space-x-1.5">
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">${u.role}</span>
-              <span class="text-[10px] font-mono text-slate-500">${u.idLabel}: ${u.idNumber}</span>
+
+      if (filteredUsers.length === 0) {
+        userListEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Tidak ada user yang cocok dengan pencarian.</p>`;
+      } else {
+        userListEl.innerHTML = filteredUsers.map(u => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center space-x-1.5">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${u.role === 'Ketua Yayasan' ? 'bg-amber-100 text-amber-800' : (u.role === 'Master Admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800')}">${u.role}</span>
+                <span class="text-[10px] font-mono text-slate-500">${u.idLabel}: ${u.idNumber}</span>
+              </div>
+              <p class="font-bold text-xs text-slate-900 mt-1 truncate">${u.name}</p>
+              <p class="text-[11px] text-slate-500 truncate">${u.jabatan} • ${u.unit}</p>
             </div>
-            <p class="font-bold text-xs text-slate-900 mt-1 truncate">${u.name}</p>
-            <p class="text-[11px] text-slate-500 truncate">${u.jabatan} • ${u.unit}</p>
+            ${isAdmin ? `
+              <div class="flex items-center space-x-1 shrink-0">
+                <button onclick="editUserForm('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">Edit</button>
+                ${u.id !== activeUser.id ? `<button onclick="deleteUser('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Hapus</button>` : ''}
+              </div>
+            ` : ''}
           </div>
-          ${isAdmin ? `
-            <div class="flex items-center space-x-1 shrink-0">
-              <button onclick="editUserForm('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">Edit</button>
-              ${u.id !== activeUser.id ? `<button onclick="deleteUser('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Hapus</button>` : ''}
-            </div>
-          ` : ''}
-        </div>
-      `).join('');
+        `).join('');
+      }
 
       const tbody = document.getElementById('doc-log-tbody');
       if (signedDocs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada dokumen yang disahkan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada dokumen yang disahkan pada sesi ini.</td></tr>`;
         return;
       }
 
@@ -1080,10 +1136,15 @@
             <p class="text-[10px] text-slate-400 font-mono">${doc.h.substring(0, 14)}...</p>
           </td>
           <td class="py-2.5 px-2">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${doc.status}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${doc.status === 'REVOKED' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+              ${doc.status}
+            </span>
           </td>
-          <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+          <td class="py-2.5 pl-2 text-right space-x-1 whitespace-nowrap">
             <button onclick="inspectDoc(${idx})" class="px-2 py-1 bg-blue-50 text-blue-700 font-bold rounded hover:bg-blue-100">Lihat</button>
+            ${isAdmin && doc.status !== 'REVOKED'
+              ? `<button onclick="revokeDoc(${idx})" class="px-2 py-1 bg-red-50 text-red-700 font-bold rounded hover:bg-red-100">Cabut</button>`
+              : ''}
           </td>
         </tr>
       `).join('');
@@ -1132,6 +1193,7 @@
       document.getElementById('user-form-title').textContent = '✏️ Edit Data User Pejabat';
       document.getElementById('btn-submit-user').textContent = 'Simpan Perubahan User';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      document.getElementById('user-crud-form').scrollIntoView({ behavior: 'smooth' });
     }
 
     function resetUserForm() {
@@ -1153,7 +1215,12 @@
       populateVerificationPage(signedDocs[idx]);
       switchTab('verify');
     }
+
+    function revokeDoc(idx) {
+      signedDocs[idx].status = 'REVOKED';
+      localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs));
+      renderAdminPanel();
+    }
   </script>
 </body>
 </html>
-
