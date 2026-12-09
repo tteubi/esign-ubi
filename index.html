@@ -7,8 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <!-- Pustaka QRious Vektor Kontras Tinggi (100% Akurat & Mudah Di-Scan) -->
+  <!-- Pustaka QRious Vektor Kontras Tinggi -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <!-- Pustaka html5-qrcode untuk Scan Kamera & Gambar QR Langsung di Browser -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { -webkit-tap-highlight-color: transparent; }
@@ -114,7 +116,7 @@
             <span id="role-badge-card" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">-</span>
           </div>
 
-          <!-- Kartu Pejabat Penandatangan Aktif (Hanya Profil Diri Sendiri) -->
+          <!-- Kartu Pejabat Penandatangan Aktif -->
           <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-xl border border-blue-100 space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan Terotentikasi</span>
             <p id="signer-name-display" class="font-extrabold text-slate-900 text-sm">-</p>
@@ -164,7 +166,7 @@
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
             <div>
-              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code</h2>
+              <h2 class="font-extrabold text-sm sm:text-base text-blue-950">2. Atur Posisi TTE QR Code (Berlogo UBI)</h2>
               <p class="text-[11px] text-slate-500">Geser dengan jari/mouse atau gunakan tombol arah di bawah</p>
             </div>
             
@@ -185,7 +187,7 @@
             </div>
             <div class="flex items-center space-x-2">
               <label class="font-bold text-blue-950">Ukuran QR:</label>
-              <input type="range" id="qr-size-slider" min="70" max="130" value="92" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
+              <input type="range" id="qr-size-slider" min="75" max="135" value="96" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
             </div>
           </div>
 
@@ -198,9 +200,9 @@
 
             <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
               <canvas id="pdf-render" class="block"></canvas>
-              <!-- Kotak QR Code Draggable (Kontras Tinggi & Tanpa Gangguan Pola) -->
+              <!-- Kotak QR Code Draggable dengan Logo UBI Terintegrasi di Tengah -->
               <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
-                <div class="flex flex-col items-center bg-white p-1">
+                <div class="flex flex-col items-center bg-white p-0.5">
                   <canvas id="qr-preview-canvas"></canvas>
                   <span class="text-[7px] font-extrabold tracking-widest text-blue-950 mt-0.5 uppercase">E-SIGN UBI</span>
                 </div>
@@ -213,7 +215,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- TAB 2: PORTAL VERIFIKASI PUBLIK (HALAMAN UTAMA DEFAULT)   -->
+  <!-- TAB 2: PORTAL VERIFIKASI & PEMINDAI QR / PDF INTERAKTIF   -->
   <!-- ========================================================= -->
   <main id="view-verify" class="max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
     <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
@@ -232,28 +234,72 @@
         </p>
       </div>
 
-      <!-- Kondisi 1: Diakses Tanpa Scan QR -->
-      <div id="verify-standby-state" class="p-6 space-y-4 text-center">
-        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
-          <div class="text-3xl">🛡️</div>
-          <h3 class="font-extrabold text-sm text-blue-950">Portal Verifikasi Resmi</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Halaman ini digunakan untuk memvalidasi keaslian tanda tangan elektronik pada dokumen resmi <b>Universitas Bakti Indonesia</b> dan <b>Yayasan Puspa Dunia</b>.
-          </p>
-          <p class="text-[11px] text-blue-800 font-semibold pt-1">
-            Silakan pindai (scan) QR Code yang tertera pada dokumen PDF menggunakan kamera ponsel Anda untuk menampilkan detail pengesahan.
-          </p>
+      <!-- Kondisi 1: Pusat Pemeriksaan (Scan Kamera QR / Upload Gambar QR / Upload PDF) -->
+      <div id="verify-standby-state" class="p-5 sm:p-6 space-y-4">
+        <div class="text-center space-y-1">
+          <h3 class="font-extrabold text-sm sm:text-base text-blue-950">Periksa Keaslian QR Code & Dokumen</h3>
+          <p class="text-xs text-slate-500">Pilih salah satu metode di bawah ini untuk memverifikasi naskah dinas:</p>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 text-left">
-          <p class="text-[11px] text-slate-500 text-center">
-            Pejabat atau Staf Internal UBI? Klik tombol <b>"🔒 Login Internal UBI"</b> di pojok kanan atas untuk masuk ke sistem penerbitan TTE.
-          </p>
+        <!-- Opsi A: Scan QR Langsung via Kamera -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-lg">📷</span>
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">1. Scan QR Code via Kamera</p>
+                <p class="text-[11px] text-slate-500">Arahkan kamera ke QR pada surat/layar</p>
+              </div>
+            </div>
+            <button id="btn-toggle-camera" onclick="toggleCameraScanner()" class="px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition">
+              Buka Kamera
+            </button>
+          </div>
+
+          <!-- Area Video Kamera Scanner -->
+          <div id="qr-reader-box" class="hidden overflow-hidden rounded-xl border border-slate-300 bg-black">
+            <div id="qr-reader" class="w-full"></div>
+          </div>
+          <p id="camera-status-msg" class="hidden text-[11px] font-semibold text-center text-red-600"></p>
         </div>
+
+        <!-- Opsi B: Upload Gambar / Screenshot QR Code -->
+        <label class="block bg-slate-50 hover:bg-blue-50/60 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 cursor-pointer transition">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">🖼️</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">2. Unggah Gambar / Screenshot QR Code</p>
+              <p class="text-[11px] text-slate-500">Pilih foto atau tangkapan layar QR (PNG/JPG)</p>
+            </div>
+          </div>
+          <input type="file" id="qr-image-input" accept="image/*" class="hidden" onchange="scanQRFromImageFile(event)" />
+        </label>
+
+        <!-- Opsi C: Upload File PDF Ber-TTE -->
+        <label class="block bg-slate-50 hover:bg-amber-50/60 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-2xl p-4 cursor-pointer transition">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">📄</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">3. Unggah File PDF Ber-TTE</p>
+              <p class="text-[11px] text-slate-500">Cek keaslian dokumen PDF menggunakan sidik jari SHA-256</p>
+            </div>
+          </div>
+          <input type="file" id="standby-pdf-input" accept="application/pdf" class="hidden" onchange="verifyPDFDirectly(event)" />
+        </label>
+
+        <div id="qr-file-hidden-render" class="hidden"></div>
+        <p id="standby-feedback-msg" class="text-xs font-bold text-center text-red-600"></p>
       </div>
 
-      <!-- Kondisi 2: Diakses Melalui Scan QR Code -->
+      <!-- Kondisi 2: Hasil Detail Dokumen Terverifikasi (Gaya SRIKANDI) -->
       <div id="verify-result-state" class="hidden p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <button onclick="resetToScannerView()" class="text-xs font-bold text-blue-800 hover:underline flex items-center gap-1">
+            <span>←</span> Periksa QR / Dokumen Lain
+          </button>
+          <span class="text-[10px] font-mono text-slate-400">E-SIGN REGISTRY</span>
+        </div>
+
         <div id="verify-status-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center space-x-3">
           <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</div>
           <div>
@@ -300,7 +346,7 @@
           </div>
         </div>
 
-        <!-- Validasi Keaslian Naskah (Menerima PDF Ber-TTE maupun PDF Asli) -->
+        <!-- Validasi Keaslian File PDF -->
         <div class="pt-2 border-t border-slate-100">
           <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian File PDF</h3>
           <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda terima untuk mencocokkan sidik jari kriptografi (Hash SHA-256) dengan registri resmi.</p>
@@ -458,7 +504,7 @@
       <span class="text-lg leading-none">🔍</span>
       <span class="text-[10px] mt-1">Verifikasi QR</span>
     </button>
-    <button onclick="switchTab('admin')" id="mob-tab-admin" class="hidden flex-1 flex-col items-center justify-center py-1 text-slate-500 font-semibold">
+    <button onclick="switchTab('admin')" id="mob-tab-admin" class="hidden flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
       <span class="text-lg leading-none">🛡️</span>
       <span class="text-[10px] mt-1">User & Log</span>
     </button>
@@ -506,12 +552,24 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     // =========================================================
-    // 1. PEMUATAN LOGO ASLI UBI
+    // 1. PEMUATAN LOGO ASLI UBI UNTUK HEADER & TENGAH QR CODE
     // =========================================================
+    let loadedLogoImageObj = null;
+
     function initLogoSystem() {
       const imgObj = new Image();
+      imgObj.onload = () => {
+        loadedLogoImageObj = imgObj;
+        if (pdfDoc) updateQRPreview();
+      };
       imgObj.onerror = () => {
-        document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = 'logo-ubi.jpg'; });
+        const jpgObj = new Image();
+        jpgObj.onload = () => {
+          loadedLogoImageObj = jpgObj;
+          document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = 'logo-ubi.jpg'; });
+          if (pdfDoc) updateQRPreview();
+        };
+        jpgObj.src = 'logo-ubi.jpg';
       };
       imgObj.src = 'logo-ubi.png';
     }
@@ -519,7 +577,7 @@
     // =========================================================
     // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v5_ubi_qrious_isolated';
+    const USER_DATA_VERSION = 'v6_ubi_qr_logo_scanner';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -598,6 +656,8 @@
     let activeUser = null;
     let signedDocs = JSON.parse(localStorage.getItem('ubi_tte_docs')) || [];
     let currentVerifiedRecord = null;
+    let html5QrCamera = null;
+    let isCameraRunning = false;
 
     // =========================================================
     // 3. STATE PDF & QR CODE
@@ -606,7 +666,7 @@
     let currentPage = 1;
     let pdfBytes = null;
     let currentRawHash = '';
-    let qrSizePx = 92;
+    let qrSizePx = 96;
     const canvas = document.getElementById('pdf-render');
     const ctx = canvas.getContext('2d');
     const qrDraggable = document.getElementById('qr-draggable');
@@ -614,9 +674,11 @@
     window.addEventListener('DOMContentLoaded', () => {
       initLogoSystem();
       updateAuthVisibility();
+      parseVerificationFromUrl(window.location.search);
+    });
 
-      // Baca Parameter URL Hasil Scan QR Code (?u=...&h=...&fh=...&n=...&t=...&d=...)
-      const params = new URLSearchParams(window.location.search);
+    function parseVerificationFromUrl(searchString) {
+      const params = new URLSearchParams(searchString);
       if (params.has('u') && params.has('h')) {
         const signerId = params.get('u');
         const foundUser = users.find(usr => usr.id === signerId);
@@ -627,21 +689,22 @@
           n: params.get('n') || '-',
           t: params.get('t') || '-',
           d: params.get('d') || '-',
-          signerName: foundUser ? foundUser.name : (params.get('sn') || 'Pejabat Resmi UBI'),
+          signerName: foundUser ? foundUser.name : 'Pejabat Resmi UBI',
           signerIdLabel: foundUser ? foundUser.idLabel : 'NUPTK',
-          signerIdNumber: foundUser ? foundUser.idNumber : (params.get('si') || '-'),
-          jabatan: foundUser ? foundUser.jabatan : (params.get('jb') || 'Pejabat Struktural'),
-          unit: foundUser ? foundUser.unit : (params.get('un') || 'Universitas Bakti Indonesia'),
-          instansi: foundUser ? foundUser.instansi : (params.get('in') || 'Universitas Bakti Indonesia'),
+          signerIdNumber: foundUser ? foundUser.idNumber : '-',
+          jabatan: foundUser ? foundUser.jabatan : 'Pejabat Struktural',
+          unit: foundUser ? foundUser.unit : 'Universitas Bakti Indonesia',
+          instansi: foundUser ? foundUser.instansi : 'Universitas Bakti Indonesia',
           status: 'VALID'
         };
-        // Cek apakah statusnya dicabut di log lokal
         const logged = signedDocs.find(doc => doc.h === record.h);
         if (logged && logged.status === 'REVOKED') record.status = 'REVOKED';
 
         populateVerificationPage(record);
+        return true;
       }
-    });
+      return false;
+    }
 
     // =========================================================
     // 4. SISTEM OTENTIKASI & ISOLASI PRIVASI ROLE
@@ -686,8 +749,10 @@
     }
 
     function logoutInternal() {
+      stopCameraScanner();
       activeUser = null;
       updateAuthVisibility();
+      resetToScannerView();
       switchTab('verify');
     }
 
@@ -709,7 +774,6 @@
         mobNav.classList.remove('hidden');
         mobNav.classList.add('flex');
 
-        // HANYA MASTER ADMIN yang boleh melihat tab Kelola User & Log
         deskAdminBtn.classList.toggle('hidden', !isAdmin);
         if (isAdmin) {
           mobAdminBtn.classList.remove('hidden');
@@ -734,9 +798,12 @@
         openLoginModal();
         return;
       }
-      // Blokir keras akses tab admin bagi non-admin
       if (tab === 'admin' && activeUser.role !== 'Master Admin') {
         return;
+      }
+
+      if (tab !== 'verify') {
+        stopCameraScanner();
       }
 
       ['sign', 'verify', 'admin'].forEach(t => {
@@ -874,9 +941,9 @@
     }
 
     // =========================================================
-    // 6. GENERATE QR CODE VEKTOR (QRious) & AUTO-STAMPING PDF
+    // 6. GENERATE QR CODE BERLOGO UBI (ECC LEVEL H + 20% LOGO)
     // =========================================================
-    function buildVerificationUrl(finalStampedHash = '') {
+    function buildVerificationUrl() {
       const now = new Date();
       const shortDate = now.toLocaleDateString('id-ID', {
         day: '2-digit', month: '2-digit', year: 'numeric'
@@ -886,7 +953,6 @@
       const urlParams = new URLSearchParams();
       urlParams.set('u', activeUser.id);
       urlParams.set('h', currentRawHash);
-      if (finalStampedHash) urlParams.set('fh', finalStampedHash);
       urlParams.set('n', (document.getElementById('doc-number').value || 'Nomor Terlampir').substring(0, 35));
       urlParams.set('t', (document.getElementById('doc-title').value || 'Naskah Dinas UBI').substring(0, 45));
       urlParams.set('d', shortDate);
@@ -894,20 +960,36 @@
       return `${baseUrl}?${urlParams.toString()}`;
     }
 
-    function updateQRPreview() {
-      if (!activeUser) return;
+    function renderBrandedQRCanvas(targetCanvas, sizePx, quietPadding) {
       const verifyUrl = buildVerificationUrl();
-      const previewCanvas = document.getElementById('qr-preview-canvas');
-
       new QRious({
-        element: previewCanvas,
+        element: targetCanvas,
         value: verifyUrl,
-        size: qrSizePx,
-        level: 'M',
+        size: sizePx,
+        level: 'H', // Level H (30% redundansi) agar logo di tengah tidak mengganggu pemindaian
         background: '#ffffff',
         foreground: '#000000',
-        padding: 4
+        padding: quietPadding
       });
+
+      // Gambar Logo UBI secara presisi di tengah (maks 20% area QR dengan bingkai putih bersih)
+      if (loadedLogoImageObj) {
+        const ctxQr = targetCanvas.getContext('2d');
+        const innerSize = sizePx - (quietPadding * 2);
+        const logoSize = Math.round(innerSize * 0.21);
+        const pos = Math.round((sizePx - logoSize) / 2);
+        const pad = Math.max(2, Math.round(logoSize * 0.1));
+
+        ctxQr.fillStyle = '#ffffff';
+        ctxQr.fillRect(pos - pad, pos - pad, logoSize + (pad * 2), logoSize + (pad * 2));
+        ctxQr.drawImage(loadedLogoImageObj, pos, pos, logoSize, logoSize);
+      }
+    }
+
+    function updateQRPreview() {
+      if (!activeUser) return;
+      const previewCanvas = document.getElementById('qr-preview-canvas');
+      renderBrandedQRCanvas(previewCanvas, qrSizePx, 4);
     }
 
     document.getElementById('doc-number').addEventListener('input', () => { if (pdfDoc) updateQRPreview(); });
@@ -963,18 +1045,9 @@
       const qrX = (qrDraggable.offsetLeft + 4) * scaleX;
       const qrY = height - ((qrDraggable.offsetTop + 4) * scaleY) - qrH;
 
-      // Render QR Resolusi Tinggi (450x450px dengan Quiet Zone putih tebal)
-      const verifyUrl = buildVerificationUrl();
+      // Render QR Resolusi Tinggi 480x480px berlogo UBI
       const hiResQrCanvas = document.createElement('canvas');
-      new QRious({
-        element: hiResQrCanvas,
-        value: verifyUrl,
-        size: 450,
-        level: 'M',
-        background: '#ffffff',
-        foreground: '#000000',
-        padding: 24
-      });
+      renderBrandedQRCanvas(hiResQrCanvas, 480, 22);
 
       const qrPngDataUrl = hiResQrCanvas.toDataURL('image/png');
       const embeddedQr = await pdfLibDoc.embedPng(qrPngDataUrl);
@@ -986,7 +1059,6 @@
         { x: 40, y: 18, size: 7.2, font: font, color: rgb(0.35, 0.35, 0.35) }
       );
 
-      // Simpan PDF Final dan Hitung Hash File Final (agar file hasil download juga valid saat dicek!)
       const finalPdfBytes = await pdfLibDoc.save();
       const finalStampedHash = await computeSHA256(finalPdfBytes.buffer);
 
@@ -1026,8 +1098,117 @@
     }
 
     // =========================================================
-    // 7. HALAMAN VERIFIKASI & VALIDASI HASH PDF (MENDUKUNG FILE FINAL & ASLI)
+    // 7. PEMINDAI QR KAMERA, GAMBAR QR, & VALIDASI FILE PDF
     // =========================================================
+    function resetToScannerView() {
+      stopCameraScanner();
+      currentVerifiedRecord = null;
+      document.getElementById('standby-feedback-msg').textContent = '';
+      document.getElementById('verify-result-state').classList.add('hidden');
+      document.getElementById('verify-standby-state').classList.remove('hidden');
+    }
+
+    async function toggleCameraScanner() {
+      const readerBox = document.getElementById('qr-reader-box');
+      const btn = document.getElementById('btn-toggle-camera');
+      const statusMsg = document.getElementById('camera-status-msg');
+      statusMsg.classList.add('hidden');
+
+      if (isCameraRunning) {
+        await stopCameraScanner();
+        return;
+      }
+
+      readerBox.classList.remove('hidden');
+      btn.textContent = 'Tutup Kamera';
+      btn.className = 'px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition';
+
+      try {
+        html5QrCamera = new Html5Qrcode('qr-reader');
+        await html5QrCamera.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            handleDecodedQRText(decodedText);
+          },
+          () => {}
+        );
+        isCameraRunning = true;
+      } catch (err) {
+        readerBox.classList.add('hidden');
+        btn.textContent = 'Buka Kamera';
+        btn.className = 'px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition';
+        statusMsg.textContent = 'Kamera tidak dapat diakses (pastikan izin kamera diaktifkan atau gunakan Opsi 2 / Opsi 3 di bawah).';
+        statusMsg.classList.remove('hidden');
+      }
+    }
+
+    async function stopCameraScanner() {
+      if (html5QrCamera && isCameraRunning) {
+        try {
+          await html5QrCamera.stop();
+          html5QrCamera.clear();
+        } catch (e) {}
+      }
+      isCameraRunning = false;
+      const readerBox = document.getElementById('qr-reader-box');
+      const btn = document.getElementById('btn-toggle-camera');
+      if (readerBox) readerBox.classList.add('hidden');
+      if (btn) {
+        btn.textContent = 'Buka Kamera';
+        btn.className = 'px-3 py-1.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition';
+      }
+    }
+
+    async function scanQRFromImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const feedback = document.getElementById('standby-feedback-msg');
+      feedback.textContent = 'Memindai QR Code dari gambar...';
+      feedback.className = 'text-xs font-bold text-center text-blue-700';
+
+      try {
+        const html5QrFile = new Html5Qrcode('qr-file-hidden-render');
+        const decodedText = await html5QrFile.scanFile(file, true);
+        handleDecodedQRText(decodedText);
+      } catch (err) {
+        feedback.textContent = '❌ QR Code tidak terdeteksi pada gambar tersebut. Pastikan gambar QR jelas dan tidak terpotong.';
+        feedback.className = 'text-xs font-bold text-center text-red-600';
+      }
+    }
+
+    function handleDecodedQRText(decodedText) {
+      stopCameraScanner();
+      try {
+        const urlObj = new URL(decodedText);
+        const ok = parseVerificationFromUrl(urlObj.search);
+        if (!ok) {
+          document.getElementById('standby-feedback-msg').textContent = '❌ QR Code bukan merupakan tanda tangan elektronik resmi E-SIGN UBI.';
+        }
+      } catch (e) {
+        document.getElementById('standby-feedback-msg').textContent = '❌ Format data QR Code tidak dikenali oleh sistem E-SIGN UBI.';
+      }
+    }
+
+    async function verifyPDFDirectly(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const feedback = document.getElementById('standby-feedback-msg');
+      const buf = await file.arrayBuffer();
+      const uploadedHash = await computeSHA256(buf);
+
+      const matchedDoc = signedDocs.find(d => d.fh === uploadedHash || d.h === uploadedHash);
+      if (matchedDoc) {
+        populateVerificationPage(matchedDoc);
+        const resultEl = document.getElementById('file-validation-result');
+        resultEl.textContent = '✅ VALID: Dokumen PDF terverifikasi asli pada registri E-SIGN UBI.';
+        resultEl.className = 'text-xs font-bold mt-2.5 text-center text-emerald-700';
+      } else {
+        feedback.textContent = `❌ Dokumen dengan Hash (${uploadedHash.substring(0, 12)}...) belum tercatat pada log perangkat ini. Silakan scan QR Code pada dokumen tersebut.`;
+        feedback.className = 'text-xs font-bold text-center text-red-600';
+      }
+    }
+
     function populateVerificationPage(data) {
       currentVerifiedRecord = data;
       document.getElementById('verify-standby-state').classList.add('hidden');
