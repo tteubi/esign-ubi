@@ -7,9 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <!-- Pustaka qrcode-generator berbasis matriks modul presisi -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <!-- Pustaka html5-qrcode untuk Scan Kamera & Gambar QR Langsung di Browser -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -31,7 +29,6 @@
       cursor: grabbing;
       border-color: #d97706;
     }
-    /* Titik tarik pojok kanan bawah untuk resize langsung dari QR */
     #qr-resize-handle {
       position: absolute;
       right: -8px;
@@ -80,7 +77,7 @@
       <!-- Identitas Kampus -->
       <div class="flex items-center space-x-2.5 min-w-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white p-0.5 rounded-lg flex items-center justify-center shrink-0 shadow overflow-hidden">
-          <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
+          <img id="header-brand-logo" src="logo-ubi.png" alt="Logo Institusi" class="campus-logo-img logo-preserve w-full h-full" />
         </div>
         <div class="truncate">
           <h1 class="font-extrabold text-sm sm:text-base tracking-wide leading-tight truncate">E-SIGN UBI</h1>
@@ -88,7 +85,7 @@
         </div>
       </div>
 
-      <!-- Navigasi Desktop (SESUAI ROLE: ADMIN VS PEJABAT) -->
+      <!-- Navigasi Desktop -->
       <nav id="desktop-internal-nav" class="hidden items-center space-x-1.5 bg-blue-950/50 p-1 rounded-xl border border-blue-700/40">
         <button onclick="switchTab('sign')" id="desk-tab-sign" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm">
           ✍️ Buat TTE
@@ -127,11 +124,9 @@
   <!-- ========================================================= -->
   <main id="view-login-landing" class="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
-      <!-- Strip Emas Kampus -->
       <div class="h-2.5 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500"></div>
 
       <div class="p-6 sm:p-8 space-y-6">
-        <!-- Logo & Identitas Institusi -->
         <div class="text-center space-y-2.5">
           <div class="w-20 h-20 mx-auto bg-white rounded-2xl p-1.5 shadow-md border border-slate-100 flex items-center justify-center">
             <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
@@ -145,7 +140,6 @@
           </div>
         </div>
 
-        <!-- Form Login Utama -->
         <form onsubmit="handleInternalLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Nomor Induk (NUPTK / NIDN / ID Admin)</label>
@@ -167,7 +161,6 @@
           </button>
         </form>
 
-        <!-- Tautan Sekunder untuk Verifikasi QR Publik -->
         <div class="pt-4 border-t border-slate-100 text-center space-y-2">
           <p class="text-[11px] text-slate-500">Menerima surat ber-QR Code dari UBI / Yayasan Puspa Dunia?</p>
           <button type="button" onclick="openPublicVerifyMode()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200/80 text-blue-950 font-bold rounded-xl text-xs transition flex items-center justify-center space-x-1.5">
@@ -195,7 +188,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-      <!-- KOLOM KIRI: FORM DETAIL & PEJABAT -->
       <div class="lg:col-span-4 space-y-4">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -205,7 +197,10 @@
 
           <!-- Kartu Pejabat Penandatangan Aktif -->
           <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-xl border border-blue-100 space-y-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan Terotentikasi</span>
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan</span>
+              <span id="active-logo-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Logo UBI</span>
+            </div>
             <p id="signer-name-display" class="font-extrabold text-slate-900 text-sm">-</p>
             <p id="signer-id-display" class="text-xs font-mono text-slate-600">-</p>
             <p id="signer-title-display" class="text-xs text-slate-600">-</p>
@@ -248,7 +243,6 @@
         </div>
       </div>
 
-      <!-- KOLOM KANAN: PRATINJAU PDF & PENGATUR POSISI + UKURAN QR -->
       <div class="lg:col-span-8">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -287,9 +281,8 @@
 
             <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
               <canvas id="pdf-render" class="block"></canvas>
-              <!-- Kotak QR Code Draggable + Handle Resize di Pojok Kanan Bawah -->
               <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser kotak untuk memindahkan, tarik titik biru di pojok untuk mengubah ukuran">
-                <img id="qr-preview-img" alt="QR TTE UBI" class="block select-none pointer-events-none" style="width: 76px; height: 76px;" />
+                <img id="qr-preview-img" alt="QR TTE" class="block select-none pointer-events-none" style="width: 76px; height: 76px;" />
                 <div id="qr-resize-handle" title="Tarik untuk memperbesar / memperkecil QR">⤡</div>
               </div>
             </div>
@@ -306,10 +299,9 @@
     <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
       <div class="h-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900"></div>
 
-      <!-- Header Logo & Judul -->
       <div class="px-5 pt-6 pb-5 text-center space-y-2.5 border-b border-slate-100">
         <div class="w-20 h-20 mx-auto flex items-center justify-center">
-          <img src="logo-ubi.png" alt="Logo Universitas Bakti Indonesia" class="campus-logo-img logo-preserve w-full h-full" />
+          <img id="verify-portal-logo" src="logo-ubi.png" alt="Logo Institusi" class="campus-logo-img logo-preserve w-full h-full" />
         </div>
         <h2 class="font-black text-red-800 tracking-wider text-xl">E-SIGN UBI</h2>
         <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider leading-relaxed">
@@ -319,14 +311,12 @@
         </p>
       </div>
 
-      <!-- Kondisi 1: Pusat Pemeriksaan (Scan Kamera QR / Upload Gambar QR / Upload PDF) -->
       <div id="verify-standby-state" class="p-5 sm:p-6 space-y-4">
         <div class="text-center space-y-1">
           <h3 class="font-extrabold text-sm sm:text-base text-blue-950">Periksa Keaslian QR Code & Dokumen</h3>
           <p class="text-xs text-slate-500">Pilih salah satu metode di bawah ini untuk memverifikasi naskah dinas:</p>
         </div>
 
-        <!-- Opsi A: Scan QR Langsung via Kamera -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
@@ -347,7 +337,6 @@
           <p id="camera-status-msg" class="hidden text-[11px] font-semibold text-center text-red-600"></p>
         </div>
 
-        <!-- Opsi B: Upload Gambar / Screenshot QR Code -->
         <label class="block bg-slate-50 hover:bg-blue-50/60 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 cursor-pointer transition">
           <div class="flex items-center space-x-3">
             <span class="text-2xl">🖼️</span>
@@ -359,13 +348,12 @@
           <input type="file" id="qr-image-input" accept="image/*" class="hidden" onchange="scanQRFromImageFile(event)" />
         </label>
 
-        <!-- Opsi C: Upload File PDF Ber-TTE -->
         <label class="block bg-slate-50 hover:bg-amber-50/60 border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-2xl p-4 cursor-pointer transition">
           <div class="flex items-center space-x-3">
             <span class="text-2xl">📄</span>
             <div>
               <p class="text-xs font-extrabold text-slate-900">3. Unggah File PDF Ber-TTE</p>
-              <p class="text-[11px] text-slate-500">Cek keaslian dokumen PDF</p>
+              <p class="text-[11px] text-slate-500">Cek keaslian dokumen PDF menggunakan sidik jari SHA-256</p>
             </div>
           </div>
           <input type="file" id="standby-pdf-input" accept="application/pdf" class="hidden" onchange="verifyPDFDirectly(event)" />
@@ -375,7 +363,6 @@
         <p id="standby-feedback-msg" class="text-xs font-bold text-center text-red-600"></p>
       </div>
 
-      <!-- Kondisi 2: Hasil Detail Dokumen Terverifikasi (Gaya SRIKANDI) -->
       <div id="verify-result-state" class="hidden p-5 sm:p-6 space-y-5">
         <div class="flex items-center justify-between">
           <button onclick="resetToScannerView()" class="text-xs font-bold text-blue-800 hover:underline flex items-center gap-1">
@@ -430,12 +417,11 @@
           </div>
         </div>
 
-        <!-- Validasi Keaslian File PDF -->
         <div class="pt-2 border-t border-slate-100">
           <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian File PDF</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda miliki.</p>
+          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda terima untuk mencocokkan sidik jari kriptografi (Hash SHA-256) dengan registri resmi.</p>
           <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
-            <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF</span>
+            <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF (Validasi Hash)</span>
             <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
           </label>
           <p id="file-validation-result" class="text-xs font-bold mt-2.5 text-center"></p>
@@ -478,7 +464,6 @@
 
         <div id="user-list-container" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
 
-        <!-- Form CRUD User Mandiri -->
         <form id="user-crud-form" onsubmit="saveUserForm(event)" class="pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50/70 p-3.5 rounded-2xl">
           <div class="flex items-center justify-between">
             <p id="user-form-title" class="text-xs font-extrabold text-blue-950">+ Tambah User Pejabat Baru</p>
@@ -534,10 +519,10 @@
               <input type="text" id="form-user-unit" required placeholder="Contoh: Dekanat / Rektorat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Instansi</label>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Instansi (Menentukan Logo QR)</label>
               <select id="form-user-instansi" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white">
-                <option value="Universitas Bakti Indonesia">Universitas Bakti Indonesia</option>
-                <option value="Yayasan Puspa Dunia">Yayasan Puspa Dunia</option>
+                <option value="Universitas Bakti Indonesia">Universitas Bakti Indonesia (Logo UBI)</option>
+                <option value="Yayasan Puspa Dunia">Yayasan Puspa Dunia (Logo Yayasan)</option>
               </select>
             </div>
             <div>
@@ -552,7 +537,6 @@
         </form>
       </div>
 
-      <!-- Log Audit Dokumen TTE -->
       <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 h-fit">
         <div class="border-b border-slate-100 pb-2.5">
           <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Riwayat & Log Pengesahan Dokumen</h2>
@@ -577,7 +561,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- BOTTOM NAVIGATION BAR (MOBILE - SESUAI ROLE)              -->
+  <!-- BOTTOM NAVIGATION BAR (MOBILE)                            -->
   <!-- ========================================================= -->
   <nav id="mobile-internal-nav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-50 py-1.5">
     <button onclick="switchTab('sign')" id="mob-tab-sign" class="flex-1 flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold">
@@ -636,32 +620,53 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     // =========================================================
-    // 1. PEMUATAN LOGO ASLI UBI UNTUK HEADER & TENGAH QR CODE
+    // 1. PEMUATAN DUA LOGO TERPISAH: LOGO UBI & LOGO YAYASAN
     // =========================================================
-    let loadedLogoImageObj = null;
+    let loadedUbiLogoObj = null;
+    let loadedYayasanLogoObj = null;
+
+    function loadLogoWithFallback(pngName, jpgName, onReady) {
+      const imgPng = new Image();
+      imgPng.onload = () => onReady(imgPng, pngName);
+      imgPng.onerror = () => {
+        const imgJpg = new Image();
+        imgJpg.onload = () => onReady(imgJpg, jpgName);
+        imgJpg.src = jpgName;
+      };
+      imgPng.src = pngName;
+    }
 
     function initLogoSystem() {
-      const imgObj = new Image();
-      imgObj.onload = () => {
-        loadedLogoImageObj = imgObj;
+      // Muat Logo UBI
+      loadLogoWithFallback('logo-ubi.png', 'logo-ubi.jpg', (imgObj, resolvedSrc) => {
+        loadedUbiLogoObj = imgObj;
+        document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = resolvedSrc; });
         if (pdfDoc) updateQRPreview();
-      };
-      imgObj.onerror = () => {
-        const jpgObj = new Image();
-        jpgObj.onload = () => {
-          loadedLogoImageObj = jpgObj;
-          document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = 'logo-ubi.jpg'; });
-          if (pdfDoc) updateQRPreview();
-        };
-        jpgObj.src = 'logo-ubi.jpg';
-      };
-      imgObj.src = 'logo-ubi.png';
+      });
+
+      // Muat Logo Yayasan Puspa Dunia
+      loadLogoWithFallback('logo-yayasan.png', 'logo-yayasan.jpg', (imgObj) => {
+        loadedYayasanLogoObj = imgObj;
+        if (pdfDoc) updateQRPreview();
+      });
+    }
+
+    function isYayasanAccount(user) {
+      if (!user) return false;
+      return user.instansi === 'Yayasan Puspa Dunia' || user.role === 'Ketua Yayasan';
+    }
+
+    function getActiveQRLogoObject() {
+      if (isYayasanAccount(activeUser) && loadedYayasanLogoObj) {
+        return loadedYayasanLogoObj;
+      }
+      return loadedUbiLogoObj;
     }
 
     // =========================================================
     // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v10_ubi_login_home_direct_qr_resize';
+    const USER_DATA_VERSION = 'v11_ubi_dual_logo_yayasan_ubi';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -975,6 +980,19 @@
       document.getElementById('signer-title-display').textContent = activeUser.jabatan;
       document.getElementById('signer-unit-display').textContent = `Unit: ${activeUser.unit} • ${activeUser.instansi}`;
 
+      // Tampilkan indikator logo aktif (Logo Yayasan Puspa Dunia vs Logo UBI)
+      const logoBadge = document.getElementById('active-logo-badge');
+      const headerLogo = document.getElementById('header-brand-logo');
+      if (isYayasanAccount(activeUser)) {
+        logoBadge.textContent = 'Logo Yayasan Puspa Dunia';
+        logoBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        if (loadedYayasanLogoObj && headerLogo) headerLogo.src = loadedYayasanLogoObj.src;
+      } else {
+        logoBadge.textContent = 'Logo UBI';
+        logoBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        if (loadedUbiLogoObj && headerLogo) headerLogo.src = loadedUbiLogoObj.src;
+      }
+
       const isAdmin = activeUser.role === 'Master Admin';
       document.getElementById('admin-sign-notice').classList.toggle('hidden', !isAdmin);
     }
@@ -1049,23 +1067,24 @@
       const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
       const fontReg = await doc.embedFont(StandardFonts.Helvetica);
 
-      const headerTitle = activeUser.instansi === 'Yayasan Puspa Dunia' ? 'YAYASAN PUSPA DUNIA' : 'UNIVERSITAS BAKTI INDONESIA';
-      page.drawText(headerTitle, { x: 145, y: 785, size: 16, font: fontBold, color: rgb(0.05, 0.15, 0.45) });
+      const isYayasan = isYayasanAccount(activeUser);
+      const headerTitle = isYayasan ? 'YAYASAN PUSPA DUNIA' : 'UNIVERSITAS BAKTI INDONESIA';
+      page.drawText(headerTitle, { x: isYayasan ? 185 : 145, y: 785, size: 16, font: fontBold, color: rgb(0.05, 0.15, 0.45) });
       page.drawText('Kampus Terpadu: Jl. Kampus Bumi Cempokosari No. 40, Cluring - Banyuwangi', { x: 132, y: 768, size: 9.5, font: fontReg });
       page.drawLine({ start: { x: 50, y: 755 }, end: { x: 545, y: 755 }, thickness: 2, color: rgb(0.05, 0.15, 0.45) });
 
-      const nomor = document.getElementById('doc-number').value || '108/REK/UBI/XII/2026';
-      const perihal = document.getElementById('doc-title').value || 'Pengesahan Naskah Akademik & Tata Kelola';
+      const nomor = document.getElementById('doc-number').value || (isYayasan ? '042/YPD/XII/2026' : '108/REK/UBI/XII/2026');
+      const perihal = document.getElementById('doc-title').value || 'Pengesahan Naskah Tata Kelola Institusi';
       document.getElementById('doc-number').value = nomor;
       document.getElementById('doc-title').value = perihal;
 
       page.drawText(`Nomor   : ${nomor}`, { x: 60, y: 720, size: 11, font: fontReg });
       page.drawText(`Perihal : ${perihal}`, { x: 60, y: 702, size: 11, font: fontBold });
 
-      page.drawText('Yth. Segenap Sivitas Akademika Universitas Bakti Indonesia', { x: 60, y: 665, size: 11, font: fontReg });
+      page.drawText(`Yth. Segenap Pimpinan & Sivitas ${headerTitle}`, { x: 60, y: 665, size: 11, font: fontReg });
       page.drawText('Dengan hormat,', { x: 60, y: 635, size: 11, font: fontReg });
       page.drawText('Sehubungan dengan penerapan transformasi digital tata kelola naskah dinas di lingkungan', { x: 60, y: 610, size: 11, font: fontReg });
-      page.drawText('Universitas Bakti Indonesia Banyuwangi, bersama ini kami sampaikan dokumen resmi', { x: 60, y: 593, size: 11, font: fontReg });
+      page.drawText(`${headerTitle} Banyuwangi, bersama ini kami sampaikan dokumen resmi`, { x: 60, y: 593, size: 11, font: fontReg });
       page.drawText('yang telah dilengkapi mekanisme validasi Tanda Tangan Elektronik (TTE) berbasis QR Code.', { x: 60, y: 576, size: 11, font: fontReg });
       page.drawText('Demikian surat ini diterbitkan untuk dapat dipergunakan sebagaimana mestinya.', { x: 60, y: 540, size: 11, font: fontReg });
 
@@ -1079,7 +1098,7 @@
     }
 
     // =========================================================
-    // 6. RENDER QR CODE MODUL PRESISI, RESIZE LANGSUNG & DRAG
+    // 6. RENDER QR CODE MODUL PRESISI (LOGO YAYASAN VS LOGO UBI)
     // =========================================================
     function buildVerificationUrl() {
       const now = new Date();
@@ -1092,7 +1111,7 @@
       urlParams.set('u', activeUser.id);
       urlParams.set('h', currentRawHash);
       urlParams.set('n', (document.getElementById('doc-number').value || 'Nomor Terlampir').substring(0, 35));
-      urlParams.set('t', (document.getElementById('doc-title').value || 'Naskah Dinas UBI').substring(0, 45));
+      urlParams.set('t', (document.getElementById('doc-title').value || 'Naskah Dinas').substring(0, 45));
       urlParams.set('d', shortDate);
 
       return `${baseUrl}?${urlParams.toString()}`;
@@ -1133,13 +1152,15 @@
         }
       }
 
-      if (loadedLogoImageObj) {
+      // Pilih Logo Yayasan Puspa Dunia untuk Ketua Yayasan, atau Logo UBI untuk pejabat UBI
+      const selectedLogoObj = getActiveQRLogoObject();
+      if (selectedLogoObj) {
         const matrixPixelSize = moduleCount * cellSize;
         const maxLogoSpan = Math.round(matrixPixelSize * 0.21);
         const logoPad = Math.max(3, Math.round(cellSize * 0.8));
 
-        const natW = loadedLogoImageObj.naturalWidth || maxLogoSpan;
-        const natH = loadedLogoImageObj.naturalHeight || maxLogoSpan;
+        const natW = selectedLogoObj.naturalWidth || maxLogoSpan;
+        const natH = selectedLogoObj.naturalHeight || maxLogoSpan;
         const scale = Math.min(maxLogoSpan / natW, maxLogoSpan / natH);
         const drawW = Math.round(natW * scale);
         const drawH = Math.round(natH * scale);
@@ -1158,7 +1179,7 @@
 
         qCtx.imageSmoothingEnabled = true;
         qCtx.drawImage(
-          loadedLogoImageObj,
+          selectedLogoObj,
           Math.round(center - drawW / 2),
           Math.round(center - drawH / 2),
           drawW,
@@ -1182,7 +1203,6 @@
       if (slider) slider.value = clamped;
       if (label) label.textContent = clamped;
 
-      // Pastikan kotak QR tidak keluar batas kanan/bawah kanvas PDF saat diperbesar
       const wrapper = document.getElementById('canvas-wrapper');
       if (wrapper && !wrapper.classList.contains('hidden')) {
         const maxX = Math.max(0, wrapper.clientWidth - qrDraggable.offsetWidth);
@@ -1214,7 +1234,6 @@
       qrDraggable.style.top = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY)) + 'px';
     }
 
-    // Interaksi Drag Posisi & Direct Corner Resize pada Kotak QR
     let dragging = false, resizing = false;
     let startX = 0, startY = 0, origLeft = 0, origTop = 0, origSize = 76;
 
@@ -1254,7 +1273,6 @@
       resizing = false;
     }
 
-    // Event Mouse & Touch untuk Handle Resize Pojok Kanan Bawah
     qrResizeHandle.addEventListener('mousedown', e => {
       e.stopPropagation();
       e.preventDefault();
@@ -1265,7 +1283,6 @@
       if (e.touches.length === 1) onResizeStart(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
 
-    // Event Mouse & Touch untuk Geser Kotak QR
     qrDraggable.addEventListener('mousedown', e => {
       if (e.target === qrResizeHandle) return;
       onDragStart(e.clientX, e.clientY);
@@ -1316,7 +1333,7 @@
 
       const font = await pdfLibDoc.embedFont(StandardFonts.Helvetica);
       targetPage.drawText(
-        `Dokumen ini telah ditandatangani secara elektronik oleh ${activeUser.jabatan} (${activeUser.name})`,
+        `Dokumen ini telah ditandatangani secara elektronik melalui E-SIGN UBI`,
         { x: 40, y: 18, size: 7.2, font: font, color: rgb(0.35, 0.35, 0.35) }
       );
 
@@ -1330,10 +1347,11 @@
         }
       } catch (e) {}
 
+      const filePrefix = isYayasanAccount(activeUser) ? 'TTE_YPD_' : 'TTE_UBI_';
       const blob = new Blob([finalPdfBytes], { type: 'application/pdf' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `TTE_UBI_${currentRawHash.substring(0, 8)}.pdf`;
+      link.download = `${filePrefix}${currentRawHash.substring(0, 8)}.pdf`;
       link.click();
 
       const now = new Date();
@@ -1346,7 +1364,7 @@
         h: currentRawHash,
         fh: finalStampedHash,
         n: document.getElementById('doc-number').value || 'Nomor Terlampir',
-        t: document.getElementById('doc-title').value || 'Naskah Dinas UBI',
+        t: document.getElementById('doc-title').value || 'Naskah Dinas',
         d: fullDate,
         signerName: activeUser.name,
         signerIdLabel: activeUser.idLabel,
@@ -1382,6 +1400,9 @@
       document.getElementById('standby-feedback-msg').textContent = '';
       document.getElementById('verify-result-state').classList.add('hidden');
       document.getElementById('verify-standby-state').classList.remove('hidden');
+      const vLogo = document.getElementById('verify-portal-logo');
+      if (vLogo && loadedUbiLogoObj) vLogo.src = loadedUbiLogoObj.src;
+      document.getElementById('verify-header-org').textContent = 'UNIVERSITAS BAKTI INDONESIA';
     }
 
     async function toggleCameraScanner() {
@@ -1493,6 +1514,17 @@
 
       const orgName = data.instansi || 'Universitas Bakti Indonesia';
       document.getElementById('verify-header-org').textContent = orgName.toUpperCase();
+
+      // Sesuaikan logo header portal verifikasi jika dokumen berasal dari Yayasan Puspa Dunia
+      const vLogo = document.getElementById('verify-portal-logo');
+      if (vLogo) {
+        if (orgName === 'Yayasan Puspa Dunia' && loadedYayasanLogoObj) {
+          vLogo.src = loadedYayasanLogoObj.src;
+        } else if (loadedUbiLogoObj) {
+          vLogo.src = loadedUbiLogoObj.src;
+        }
+      }
+
       document.getElementById('verify-hash').textContent = data.h || '-';
       document.getElementById('verify-signer-name').textContent = data.signerName || '-';
       document.getElementById('verify-signer-id').textContent = `${data.signerIdLabel || 'NUPTK'}: ${data.signerIdNumber || '-'}`;
@@ -1640,7 +1672,7 @@
         iframe.classList.remove('hidden');
         noFileBox.classList.add('hidden');
         dlLink.href = doc.pdfDataUrl;
-        dlLink.download = `TTE_UBI_${doc.h.substring(0, 8)}.pdf`;
+        dlLink.download = `TTE_${doc.h.substring(0, 8)}.pdf`;
         dlLink.classList.remove('hidden');
       } else {
         iframe.src = '';
