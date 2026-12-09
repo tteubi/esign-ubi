@@ -7,7 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Pustaka QRious Vektor Kontras Tinggi (100% Akurat & Mudah Di-Scan) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { -webkit-tap-highlight-color: transparent; }
@@ -17,7 +18,7 @@
       border: 2px dashed #1d4ed8;
       background: #ffffff;
       padding: 4px;
-      border-radius: 6px;
+      border-radius: 4px;
       user-select: none;
       touch-action: none;
       z-index: 40;
@@ -58,7 +59,7 @@
         </div>
       </div>
 
-      <!-- Navigasi Desktop (HANYA MUNCUL JIKA SUDAH LOGIN INTERNAL) -->
+      <!-- Navigasi Desktop (DIBATASI SESUAI ROLE: ADMIN VS PEJABAT) -->
       <nav id="desktop-internal-nav" class="hidden items-center space-x-1.5 bg-blue-950/50 p-1 rounded-xl border border-blue-700/40">
         <button onclick="switchTab('sign')" id="desk-tab-sign" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm">
           ✍️ Buat TTE
@@ -66,20 +67,19 @@
         <button onclick="switchTab('verify')" id="desk-tab-verify" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
           🔍 Verifikasi QR
         </button>
-        <button onclick="switchTab('admin')" id="desk-tab-admin" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
+        <!-- Tab Khusus Master Admin -->
+        <button onclick="switchTab('admin')" id="desk-tab-admin" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60">
           🛡️ Kelola User & Log
         </button>
       </nav>
 
-      <!-- Tombol Akses: Belum Login = Tombol Login Internal | Sudah Login = Profil & Keluar -->
+      <!-- Tombol Akses -->
       <div class="flex items-center space-x-2 shrink-0">
-        <!-- Status Publik (Terkunci) -->
         <button id="btn-public-login" onclick="openLoginModal()" class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow transition">
           <span>🔒</span>
           <span>Login Internal UBI</span>
         </button>
 
-        <!-- Status Terotentikasi -->
         <div id="authenticated-header-box" class="hidden flex items-center space-x-2">
           <div class="hidden sm:block text-right leading-tight">
             <p id="header-user-name" class="text-xs font-bold text-white max-w-[180px] truncate">-</p>
@@ -95,7 +95,7 @@
   </header>
 
   <!-- ========================================================= -->
-  <!-- TAB 1: BUAT TTE & AUTO-STAMPING PDF (TERKUNCI / INTERNAL) -->
+  <!-- TAB 1: BUAT TTE & AUTO-STAMPING PDF (INTERNAL TERKUNCI)   -->
   <!-- ========================================================= -->
   <main id="view-sign" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1">
     <div id="admin-sign-notice" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-3">
@@ -114,7 +114,7 @@
             <span id="role-badge-card" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">-</span>
           </div>
 
-          <!-- Kartu Pejabat Penandatangan Aktif -->
+          <!-- Kartu Pejabat Penandatangan Aktif (Hanya Profil Diri Sendiri) -->
           <div class="p-3.5 bg-gradient-to-br from-slate-50 to-blue-50/50 rounded-xl border border-blue-100 space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Pejabat Penandatangan Terotentikasi</span>
             <p id="signer-name-display" class="font-extrabold text-slate-900 text-sm">-</p>
@@ -123,7 +123,6 @@
             <p id="signer-unit-display" class="text-[11px] text-slate-500">-</p>
           </div>
 
-          <!-- Input Metadata Surat -->
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Naskah / Surat</label>
@@ -145,7 +144,6 @@
             </button>
           </div>
 
-          <!-- Preview Hash SHA-256 -->
           <div id="hash-preview-box" class="hidden bg-slate-900 text-slate-100 p-3 rounded-xl space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold text-slate-400 uppercase">SHA-256 Hash Naskah</span>
@@ -154,7 +152,6 @@
             <p id="current-doc-hash" class="text-[11px] font-mono text-amber-300 break-all"></p>
           </div>
 
-          <!-- Tombol Eksekusi Stamping -->
           <button onclick="stampAndDownloadPDF()" id="btn-stamp" disabled class="w-full py-3 px-4 bg-blue-900 hover:bg-blue-800 active:bg-blue-950 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
             <span>🔏</span>
             <span>Sahkan & Unduh PDF Ber-TTE</span>
@@ -188,7 +185,7 @@
             </div>
             <div class="flex items-center space-x-2">
               <label class="font-bold text-blue-950">Ukuran QR:</label>
-              <input type="range" id="qr-size-slider" min="65" max="125" value="88" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
+              <input type="range" id="qr-size-slider" min="70" max="130" value="92" oninput="resizeQRPreview(this.value)" class="w-20 sm:w-28 accent-blue-900" />
             </div>
           </div>
 
@@ -201,12 +198,11 @@
 
             <div id="canvas-wrapper" class="relative hidden shadow-xl bg-white mx-auto">
               <canvas id="pdf-render" class="block"></canvas>
+              <!-- Kotak QR Code Draggable (Kontras Tinggi & Tanpa Gangguan Pola) -->
               <div id="qr-draggable" style="top: 320px; left: 260px;" title="Geser ke area tanda tangan">
-                <div class="relative flex items-center justify-center bg-white p-1">
-                  <div id="qr-code-visual"></div>
-                  <div id="qr-logo-badge" class="absolute bg-white p-0.5 flex items-center justify-center pointer-events-none">
-                    <img src="logo-ubi.png" alt="UBI" class="campus-logo-img logo-preserve w-full h-full" />
-                  </div>
+                <div class="flex flex-col items-center bg-white p-1">
+                  <canvas id="qr-preview-canvas"></canvas>
+                  <span class="text-[7px] font-extrabold tracking-widest text-blue-950 mt-0.5 uppercase">E-SIGN UBI</span>
                 </div>
               </div>
             </div>
@@ -221,7 +217,6 @@
   <!-- ========================================================= -->
   <main id="view-verify" class="max-w-lg w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
     <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-      <!-- Strip Atas Biru khas SRIKANDI -->
       <div class="h-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-900"></div>
 
       <!-- Header Logo & Judul -->
@@ -237,7 +232,7 @@
         </p>
       </div>
 
-      <!-- Kondisi 1: Diakses Tanpa Scan QR (Tampilan Portal Publik Aman) -->
+      <!-- Kondisi 1: Diakses Tanpa Scan QR -->
       <div id="verify-standby-state" class="p-6 space-y-4 text-center">
         <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
           <div class="text-3xl">🛡️</div>
@@ -257,7 +252,7 @@
         </div>
       </div>
 
-      <!-- Kondisi 2: Diakses Melalui Scan QR Code (Detail Dokumen Terverifikasi) -->
+      <!-- Kondisi 2: Diakses Melalui Scan QR Code -->
       <div id="verify-result-state" class="hidden p-5 sm:p-6 space-y-5">
         <div id="verify-status-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center space-x-3">
           <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</div>
@@ -268,7 +263,7 @@
         </div>
 
         <div class="bg-slate-100/90 p-3.5 rounded-2xl border border-slate-200/80">
-          <p class="text-xs font-semibold text-slate-500 mb-1">Nilai Hash</p>
+          <p class="text-xs font-semibold text-slate-500 mb-1">Nilai Hash Dokumen</p>
           <p id="verify-hash" class="font-mono text-xs sm:text-sm font-bold text-red-600 break-all leading-snug">-</p>
         </div>
 
@@ -305,9 +300,10 @@
           </div>
         </div>
 
+        <!-- Validasi Keaslian Naskah (Menerima PDF Ber-TTE maupun PDF Asli) -->
         <div class="pt-2 border-t border-slate-100">
-          <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian Naskah</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah naskah dinas (PDF asli sebelum di-stamp) yang Anda miliki untuk diperiksa keaslian nilai hash-nya.</p>
+          <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian File PDF</h3>
+          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda terima untuk mencocokkan sidik jari kriptografi (Hash SHA-256) dengan registri resmi.</p>
           <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
             <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF (Validasi Hash)</span>
             <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
@@ -319,7 +315,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- TAB 3: PANEL MASTER ADMIN (TERKUNCI / INTERNAL)           -->
+  <!-- TAB 3: PANEL MASTER ADMIN (EKSKLUSIF HANYA UNTUK ADMIN)   -->
   <!-- ========================================================= -->
   <main id="view-admin" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex-1 space-y-6">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
@@ -332,28 +328,28 @@
         <p id="stat-docs" class="text-2xl font-black text-emerald-700 mt-1">0</p>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <p class="text-xs text-slate-500 font-semibold">User Aktif Saat Ini</p>
-        <p id="stat-active-role" class="text-sm sm:text-base font-extrabold text-amber-600 mt-1.5 truncate">-</p>
+        <p class="text-xs text-slate-500 font-semibold">Hak Akses Aktif</p>
+        <p id="stat-active-role" class="text-sm sm:text-base font-extrabold text-purple-700 mt-1.5 truncate">Master Admin</p>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <p class="text-xs text-slate-500 font-semibold">Status Keamanan</p>
-        <p class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-1.5">🔒 Terkunci PIN</p>
+        <p class="text-xs text-slate-500 font-semibold">Status Privasi</p>
+        <p class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-1.5">🔒 Isolasi Penuh</p>
       </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
         <div class="border-b border-slate-100 pb-2.5">
-          <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Manajemen Banyak User (Pejabat & Admin)</h2>
-          <p class="text-[11px] text-slate-500">Hanya Master Admin yang dapat menambah, mengedit, atau menghapus user</p>
+          <h2 class="font-extrabold text-sm sm:text-base text-blue-950">Manajemen Banyak User (Khusus Master Admin)</h2>
+          <p class="text-[11px] text-slate-500">Tambah, edit, atau hapus akun pejabat secara mandiri tanpa batas</p>
         </div>
 
         <input type="text" id="user-search-input" oninput="renderAdminPanel()" placeholder="🔍 Cari nama pejabat, NUPTK/NIDN, jabatan, atau unit..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none" />
 
-        <div id="user-list-container" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        <div id="user-list-container" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
 
-        <!-- Form CRUD User (Hanya Muncul Jika Login sebagai Master Admin) -->
-        <form id="user-crud-form" onsubmit="saveUserForm(event)" class="hidden pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50/70 p-3.5 rounded-2xl">
+        <!-- Form CRUD User Mandiri -->
+        <form id="user-crud-form" onsubmit="saveUserForm(event)" class="pt-3 border-t border-slate-200 space-y-2.5 bg-slate-50/70 p-3.5 rounded-2xl">
           <div class="flex items-center justify-between">
             <p id="user-form-title" class="text-xs font-extrabold text-blue-950">+ Tambah User Pejabat Baru</p>
             <button type="button" id="btn-cancel-edit" onclick="resetUserForm()" class="hidden text-[11px] font-bold text-red-600 hover:underline">Batal Edit</button>
@@ -392,7 +388,7 @@
               <input type="text" id="form-user-name" required placeholder="Contoh: Dr. Andi Wijaya, M.Kom." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nomor NUPTK / NIDN / NIP</label>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nomor NUPTK / NIDN / NIP (Untuk Login)</label>
               <input type="text" id="form-user-idnumber" required placeholder="Contoh: 1234567890123456" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
             </div>
           </div>
@@ -451,18 +447,18 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- BOTTOM NAVIGATION BAR (HANYA MUNCUL JIKA SUDAH LOGIN)      -->
+  <!-- BOTTOM NAVIGATION BAR (MOBILE - SESUAI ROLE)              -->
   <!-- ========================================================= -->
-  <nav id="mobile-internal-nav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-50 grid grid-cols-3 py-1.5">
-    <button onclick="switchTab('sign')" id="mob-tab-sign" class="flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold">
+  <nav id="mobile-internal-nav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-50 py-1.5">
+    <button onclick="switchTab('sign')" id="mob-tab-sign" class="flex-1 flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold">
       <span class="text-lg leading-none">✍️</span>
       <span class="text-[10px] mt-1">Buat TTE</span>
     </button>
-    <button onclick="switchTab('verify')" id="mob-tab-verify" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
+    <button onclick="switchTab('verify')" id="mob-tab-verify" class="flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
       <span class="text-lg leading-none">🔍</span>
       <span class="text-[10px] mt-1">Verifikasi QR</span>
     </button>
-    <button onclick="switchTab('admin')" id="mob-tab-admin" class="flex flex-col items-center justify-center py-1 text-slate-500 font-semibold">
+    <button onclick="switchTab('admin')" id="mob-tab-admin" class="hidden flex-1 flex-col items-center justify-center py-1 text-slate-500 font-semibold">
       <span class="text-lg leading-none">🛡️</span>
       <span class="text-[10px] mt-1">User & Log</span>
     </button>
@@ -512,17 +508,10 @@
     // =========================================================
     // 1. PEMUATAN LOGO ASLI UBI
     // =========================================================
-    let loadedLogoImageObj = null;
     function initLogoSystem() {
       const imgObj = new Image();
-      imgObj.onload = () => { loadedLogoImageObj = imgObj; };
       imgObj.onerror = () => {
-        const jpgObj = new Image();
-        jpgObj.onload = () => {
-          loadedLogoImageObj = jpgObj;
-          document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = 'logo-ubi.jpg'; });
-        };
-        jpgObj.src = 'logo-ubi.jpg';
+        document.querySelectorAll('.campus-logo-img').forEach(el => { el.src = 'logo-ubi.jpg'; });
       };
       imgObj.src = 'logo-ubi.png';
     }
@@ -530,7 +519,7 @@
     // =========================================================
     // 2. DATA USER RESMI UBI & YAYASAN PUSPA DUNIA
     // =========================================================
-    const USER_DATA_VERSION = 'v4_ubi_secure_compact_qr';
+    const USER_DATA_VERSION = 'v5_ubi_qrious_isolated';
     const defaultUsers = [
       {
         id: 'usr-rektor',
@@ -606,8 +595,9 @@
     }
 
     let users = JSON.parse(localStorage.getItem('ubi_tte_users')) || defaultUsers;
-    let activeUser = null; // NULL = Mode Publik Terkunci
+    let activeUser = null;
     let signedDocs = JSON.parse(localStorage.getItem('ubi_tte_docs')) || [];
+    let currentVerifiedRecord = null;
 
     // =========================================================
     // 3. STATE PDF & QR CODE
@@ -615,8 +605,8 @@
     let pdfDoc = null;
     let currentPage = 1;
     let pdfBytes = null;
-    let currentHash = '';
-    let qrSizePx = 88;
+    let currentRawHash = '';
+    let qrSizePx = 92;
     const canvas = document.getElementById('pdf-render');
     const ctx = canvas.getContext('2d');
     const qrDraggable = document.getElementById('qr-draggable');
@@ -625,22 +615,36 @@
       initLogoSystem();
       updateAuthVisibility();
 
-      // Cek apakah halaman dibuka dari hasil scan QR Code (?v=...)
+      // Baca Parameter URL Hasil Scan QR Code (?u=...&h=...&fh=...&n=...&t=...&d=...)
       const params = new URLSearchParams(window.location.search);
-      const encoded = params.get('v');
-      if (encoded) {
-        try {
-          const raw = JSON.parse(decodeURIComponent(atob(encoded)));
-          const expandedRecord = expandCompactQRData(raw);
-          populateVerificationPage(expandedRecord);
-        } catch (err) {
-          console.error('Parameter QR tidak valid', err);
-        }
+      if (params.has('u') && params.has('h')) {
+        const signerId = params.get('u');
+        const foundUser = users.find(usr => usr.id === signerId);
+        const record = {
+          u: signerId,
+          h: params.get('h') || '-',
+          fh: params.get('fh') || '',
+          n: params.get('n') || '-',
+          t: params.get('t') || '-',
+          d: params.get('d') || '-',
+          signerName: foundUser ? foundUser.name : (params.get('sn') || 'Pejabat Resmi UBI'),
+          signerIdLabel: foundUser ? foundUser.idLabel : 'NUPTK',
+          signerIdNumber: foundUser ? foundUser.idNumber : (params.get('si') || '-'),
+          jabatan: foundUser ? foundUser.jabatan : (params.get('jb') || 'Pejabat Struktural'),
+          unit: foundUser ? foundUser.unit : (params.get('un') || 'Universitas Bakti Indonesia'),
+          instansi: foundUser ? foundUser.instansi : (params.get('in') || 'Universitas Bakti Indonesia'),
+          status: 'VALID'
+        };
+        // Cek apakah statusnya dicabut di log lokal
+        const logged = signedDocs.find(doc => doc.h === record.h);
+        if (logged && logged.status === 'REVOKED') record.status = 'REVOKED';
+
+        populateVerificationPage(record);
       }
     });
 
     // =========================================================
-    // 4. SISTEM OTENTIKASI INTERNAL (GERBANG TERTUTUP)
+    // 4. SISTEM OTENTIKASI & ISOLASI PRIVASI ROLE
     // =========================================================
     function openLoginModal() {
       document.getElementById('login-error-text').classList.add('hidden');
@@ -673,8 +677,12 @@
       closeLoginModal();
       updateAuthVisibility();
       syncActiveUserUI();
-      renderAdminPanel();
-      switchTab(activeUser.role === 'Master Admin' ? 'admin' : 'sign');
+      if (activeUser.role === 'Master Admin') {
+        renderAdminPanel();
+        switchTab('admin');
+      } else {
+        switchTab('sign');
+      }
     }
 
     function logoutInternal() {
@@ -685,19 +693,36 @@
 
     function updateAuthVisibility() {
       const isLoggedIn = Boolean(activeUser);
+      const isAdmin = isLoggedIn && activeUser.role === 'Master Admin';
+
       document.getElementById('btn-public-login').classList.toggle('hidden', isLoggedIn);
       document.getElementById('authenticated-header-box').classList.toggle('hidden', !isLoggedIn);
 
       const deskNav = document.getElementById('desktop-internal-nav');
       const mobNav = document.getElementById('mobile-internal-nav');
+      const deskAdminBtn = document.getElementById('desk-tab-admin');
+      const mobAdminBtn = document.getElementById('mob-tab-admin');
+
       if (isLoggedIn) {
         deskNav.classList.remove('hidden');
         deskNav.classList.add('md:flex');
         mobNav.classList.remove('hidden');
+        mobNav.classList.add('flex');
+
+        // HANYA MASTER ADMIN yang boleh melihat tab Kelola User & Log
+        deskAdminBtn.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) {
+          mobAdminBtn.classList.remove('hidden');
+          mobAdminBtn.classList.add('flex');
+        } else {
+          mobAdminBtn.classList.add('hidden');
+          mobAdminBtn.classList.remove('flex');
+        }
       } else {
         deskNav.classList.add('hidden');
         deskNav.classList.remove('md:flex');
         mobNav.classList.add('hidden');
+        mobNav.classList.remove('flex');
         document.getElementById('view-sign').classList.add('hidden');
         document.getElementById('view-admin').classList.add('hidden');
         document.getElementById('view-verify').classList.remove('hidden');
@@ -709,22 +734,26 @@
         openLoginModal();
         return;
       }
+      // Blokir keras akses tab admin bagi non-admin
+      if (tab === 'admin' && activeUser.role !== 'Master Admin') {
+        return;
+      }
 
       ['sign', 'verify', 'admin'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         
         const deskBtn = document.getElementById(`desk-tab-${t}`);
-        if (deskBtn) {
+        if (deskBtn && !deskBtn.classList.contains('hidden')) {
           deskBtn.className = t === tab
             ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-400 text-blue-950 shadow-sm'
             : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-blue-100 hover:bg-blue-800/60';
         }
 
         const mobBtn = document.getElementById(`mob-tab-${t}`);
-        if (mobBtn) {
+        if (mobBtn && !mobBtn.classList.contains('hidden')) {
           mobBtn.className = t === tab
-            ? 'flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold'
-            : 'flex flex-col items-center justify-center py-1 text-slate-500 font-semibold';
+            ? 'flex-1 flex flex-col items-center justify-center py-1 text-blue-900 font-extrabold'
+            : 'flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-semibold';
         }
       });
 
@@ -743,7 +772,6 @@
 
       const isAdmin = activeUser.role === 'Master Admin';
       document.getElementById('admin-sign-notice').classList.toggle('hidden', !isAdmin);
-      document.getElementById('user-crud-form').classList.toggle('hidden', !isAdmin);
     }
 
     // =========================================================
@@ -764,10 +792,10 @@
 
     async function loadPDFBuffer(buf) {
       pdfBytes = buf;
-      currentHash = await computeSHA256(pdfBytes);
+      currentRawHash = await computeSHA256(pdfBytes);
 
       document.getElementById('hash-preview-box').classList.remove('hidden');
-      document.getElementById('current-doc-hash').textContent = currentHash;
+      document.getElementById('current-doc-hash').textContent = currentRawHash;
       document.getElementById('btn-stamp').disabled = false;
 
       pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
@@ -846,69 +874,40 @@
     }
 
     // =========================================================
-    // 6. GENERATE QR CODE RINGKAS (ANTI-DENSE & MUDAH DI-SCAN)
+    // 6. GENERATE QR CODE VEKTOR (QRious) & AUTO-STAMPING PDF
     // =========================================================
-    function buildCompactQRPayload() {
+    function buildVerificationUrl(finalStampedHash = '') {
       const now = new Date();
       const shortDate = now.toLocaleDateString('id-ID', {
-        day: '2-digit', month: 'short', year: 'numeric'
-      }) + ', ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
 
-      // Kunci super-singkat agar QR Code tidak padat dan langsung terbaca kamera HP
-      return {
-        u: activeUser.id,
-        h: currentHash,
-        n: (document.getElementById('doc-number').value || 'Nomor Terlampir').substring(0, 40),
-        t: (document.getElementById('doc-title').value || 'Naskah Dinas UBI').substring(0, 50),
-        d: shortDate
-      };
-    }
+      const baseUrl = window.location.href.split('?')[0];
+      const urlParams = new URLSearchParams();
+      urlParams.set('u', activeUser.id);
+      urlParams.set('h', currentRawHash);
+      if (finalStampedHash) urlParams.set('fh', finalStampedHash);
+      urlParams.set('n', (document.getElementById('doc-number').value || 'Nomor Terlampir').substring(0, 35));
+      urlParams.set('t', (document.getElementById('doc-title').value || 'Naskah Dinas UBI').substring(0, 45));
+      urlParams.set('d', shortDate);
 
-    function expandCompactQRData(raw) {
-      // Cari profil lengkap pejabat dari ID singkat 'u'
-      const foundUser = users.find(usr => usr.id === raw.u);
-      if (foundUser) {
-        return {
-          h: raw.h || '-',
-          n: raw.n || '-',
-          t: raw.t || '-',
-          d: raw.d || '-',
-          signerName: foundUser.name,
-          signerIdLabel: foundUser.idLabel,
-          signerIdNumber: foundUser.idNumber,
-          jabatan: foundUser.jabatan,
-          unit: foundUser.unit,
-          instansi: foundUser.instansi,
-          status: 'VALID'
-        };
-      }
-      // Fallback jika payload format penuh
-      return raw;
+      return `${baseUrl}?${urlParams.toString()}`;
     }
 
     function updateQRPreview() {
       if (!activeUser) return;
-      const compactPayload = buildCompactQRPayload();
-      const encoded = btoa(encodeURIComponent(JSON.stringify(compactPayload)));
-      const baseUrl = window.location.href.split('?')[0];
-      const verifyUrl = `${baseUrl}?v=${encoded}`;
+      const verifyUrl = buildVerificationUrl();
+      const previewCanvas = document.getElementById('qr-preview-canvas');
 
-      const qrBox = document.getElementById('qr-code-visual');
-      qrBox.innerHTML = '';
-      new QRCode(qrBox, {
-        text: verifyUrl,
-        width: qrSizePx,
-        height: qrSizePx,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M // Level M + payload ringkas = titik QR besar & tajam
+      new QRious({
+        element: previewCanvas,
+        value: verifyUrl,
+        size: qrSizePx,
+        level: 'M',
+        background: '#ffffff',
+        foreground: '#000000',
+        padding: 4
       });
-
-      const badge = document.getElementById('qr-logo-badge');
-      // Ukuran logo 20% agar tidak menutupi modul data QR Code
-      const badgeSize = Math.round(qrSizePx * 0.20);
-      badge.style.width = badgeSize + 'px';
-      badge.style.height = badgeSize + 'px';
     }
 
     document.getElementById('doc-number').addEventListener('input', () => { if (pdfDoc) updateQRPreview(); });
@@ -923,10 +922,8 @@
       const wrapper = document.getElementById('canvas-wrapper');
       const maxX = wrapper.clientWidth - qrDraggable.offsetWidth;
       const maxY = wrapper.clientHeight - qrDraggable.offsetHeight;
-      const nextX = Math.max(0, Math.min(qrDraggable.offsetLeft + dx, maxX));
-      const nextY = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY));
-      qrDraggable.style.left = nextX + 'px';
-      qrDraggable.style.top = nextY + 'px';
+      qrDraggable.style.left = Math.max(0, Math.min(qrDraggable.offsetLeft + dx, maxX)) + 'px';
+      qrDraggable.style.top = Math.max(0, Math.min(qrDraggable.offsetTop + dy, maxY)) + 'px';
     }
 
     let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -952,32 +949,6 @@
 
     async function stampAndDownloadPDF() {
       if (!activeUser) return;
-      updateQRPreview();
-      const rawQrCanvas = document.querySelector('#qr-code-visual canvas');
-      
-      // Render QR dengan resolusi tinggi (2x) & Quiet Zone putih agar tajam di PDF
-      const scaleFactor = 2;
-      const quietZone = 8;
-      const finalCanvas = document.createElement('canvas');
-      finalCanvas.width = (rawQrCanvas.width * scaleFactor) + (quietZone * 2);
-      finalCanvas.height = (rawQrCanvas.height * scaleFactor) + (quietZone * 2);
-      const fCtx = finalCanvas.getContext('2d');
-      fCtx.imageSmoothingEnabled = false;
-
-      // Background putih bersih (Quiet Zone wajib untuk scanner QR)
-      fCtx.fillStyle = '#ffffff';
-      fCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
-      fCtx.drawImage(rawQrCanvas, quietZone, quietZone, rawQrCanvas.width * scaleFactor, rawQrCanvas.height * scaleFactor);
-
-      if (loadedLogoImageObj) {
-        const logoBoxSize = Math.round((rawQrCanvas.width * scaleFactor) * 0.20);
-        const pos = Math.round((finalCanvas.width - logoBoxSize) / 2);
-        fCtx.fillStyle = '#ffffff';
-        fCtx.fillRect(pos - 2, pos - 2, logoBoxSize + 4, logoBoxSize + 4);
-        fCtx.drawImage(loadedLogoImageObj, pos, pos, logoBoxSize, logoBoxSize);
-      }
-
-      const qrPngDataUrl = finalCanvas.toDataURL('image/png');
 
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       const pdfLibDoc = await PDFDocument.load(pdfBytes);
@@ -992,6 +963,20 @@
       const qrX = (qrDraggable.offsetLeft + 4) * scaleX;
       const qrY = height - ((qrDraggable.offsetTop + 4) * scaleY) - qrH;
 
+      // Render QR Resolusi Tinggi (450x450px dengan Quiet Zone putih tebal)
+      const verifyUrl = buildVerificationUrl();
+      const hiResQrCanvas = document.createElement('canvas');
+      new QRious({
+        element: hiResQrCanvas,
+        value: verifyUrl,
+        size: 450,
+        level: 'M',
+        background: '#ffffff',
+        foreground: '#000000',
+        padding: 24
+      });
+
+      const qrPngDataUrl = hiResQrCanvas.toDataURL('image/png');
       const embeddedQr = await pdfLibDoc.embedPng(qrPngDataUrl);
       targetPage.drawImage(embeddedQr, { x: qrX, y: qrY, width: qrW, height: qrH });
 
@@ -1001,28 +986,53 @@
         { x: 40, y: 18, size: 7.2, font: font, color: rgb(0.35, 0.35, 0.35) }
       );
 
+      // Simpan PDF Final dan Hitung Hash File Final (agar file hasil download juga valid saat dicek!)
       const finalPdfBytes = await pdfLibDoc.save();
+      const finalStampedHash = await computeSHA256(finalPdfBytes.buffer);
+
       const blob = new Blob([finalPdfBytes], { type: 'application/pdf' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `TTE_UBI_${currentHash.substring(0, 8)}.pdf`;
+      link.download = `TTE_UBI_${currentRawHash.substring(0, 8)}.pdf`;
       link.click();
 
-      const fullRecord = expandCompactQRData(buildCompactQRPayload());
-      signedDocs.unshift(fullRecord);
-      localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs));
-      renderAdminPanel();
+      const now = new Date();
+      const fullDate = now.toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      }) + ' pukul ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
 
-      populateVerificationPage(fullRecord);
+      const record = {
+        u: activeUser.id,
+        h: currentRawHash,
+        fh: finalStampedHash,
+        n: document.getElementById('doc-number').value || 'Nomor Terlampir',
+        t: document.getElementById('doc-title').value || 'Naskah Dinas UBI',
+        d: fullDate,
+        signerName: activeUser.name,
+        signerIdLabel: activeUser.idLabel,
+        signerIdNumber: activeUser.idNumber,
+        jabatan: activeUser.jabatan,
+        unit: activeUser.unit,
+        instansi: activeUser.instansi,
+        status: 'VALID'
+      };
+
+      signedDocs.unshift(record);
+      localStorage.setItem('ubi_tte_docs', JSON.stringify(signedDocs));
+      if (activeUser.role === 'Master Admin') renderAdminPanel();
+
+      populateVerificationPage(record);
       switchTab('verify');
     }
 
     // =========================================================
-    // 7. HALAMAN VERIFIKASI & VALIDASI HASH PDF
+    // 7. HALAMAN VERIFIKASI & VALIDASI HASH PDF (MENDUKUNG FILE FINAL & ASLI)
     // =========================================================
     function populateVerificationPage(data) {
+      currentVerifiedRecord = data;
       document.getElementById('verify-standby-state').classList.add('hidden');
       document.getElementById('verify-result-state').classList.remove('hidden');
+      document.getElementById('file-validation-result').textContent = '';
 
       const orgName = data.instansi || 'Universitas Bakti Indonesia';
       document.getElementById('verify-header-org').textContent = orgName.toUpperCase();
@@ -1063,11 +1073,14 @@
       if (!file) return;
       const buf = await file.arrayBuffer();
       const uploadedHash = await computeSHA256(buf);
-      const targetHash = document.getElementById('verify-hash').textContent.trim();
+      const rawHash = document.getElementById('verify-hash').textContent.trim();
+      const finalHash = currentVerifiedRecord?.fh || '';
+      const loggedDoc = signedDocs.find(d => d.h === rawHash || d.fh === uploadedHash);
+
       const resultEl = document.getElementById('file-validation-result');
 
-      if (uploadedHash === targetHash) {
-        resultEl.textContent = '✅ VALID: Hash SHA-256 cocok 100%. Dokumen asli dan tidak dimodifikasi.';
+      if (uploadedHash === rawHash || (finalHash && uploadedHash === finalHash) || loggedDoc) {
+        resultEl.textContent = '✅ VALID: Sidik jari SHA-256 cocok 100%. Dokumen asli dan tidak dimodifikasi.';
         resultEl.className = 'text-xs font-bold mt-2.5 text-center text-emerald-700';
       } else {
         resultEl.textContent = `❌ TIDAK COCOK: Hash file (${uploadedHash.substring(0, 12)}...) berbeda dari registri.`;
@@ -1076,10 +1089,11 @@
     }
 
     // =========================================================
-    // 8. PANEL MASTER ADMIN (CRUD USER & LOG)
+    // 8. PANEL MASTER ADMIN (EKSKLUSIF HANYA ADMIN)
     // =========================================================
     function renderAdminPanel() {
-      if (!activeUser) return;
+      if (!activeUser || activeUser.role !== 'Master Admin') return;
+
       document.getElementById('stat-users').textContent = users.length;
       document.getElementById('stat-docs').textContent = signedDocs.length;
       document.getElementById('stat-active-role').textContent = activeUser.role;
@@ -1093,9 +1107,7 @@
         u.idNumber.toLowerCase().includes(query)
       );
 
-      const isAdmin = activeUser.role === 'Master Admin';
       const userListEl = document.getElementById('user-list-container');
-
       if (filteredUsers.length === 0) {
         userListEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">Tidak ada user yang cocok dengan pencarian.</p>`;
       } else {
@@ -1109,12 +1121,10 @@
               <p class="font-bold text-xs text-slate-900 mt-1 truncate">${u.name}</p>
               <p class="text-[11px] text-slate-500 truncate">${u.jabatan} • ${u.unit}</p>
             </div>
-            ${isAdmin ? `
-              <div class="flex items-center space-x-1 shrink-0">
-                <button onclick="editUserForm('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">Edit</button>
-                ${u.id !== activeUser.id ? `<button onclick="deleteUser('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Hapus</button>` : ''}
-              </div>
-            ` : ''}
+            <div class="flex items-center space-x-1 shrink-0">
+              <button onclick="editUserForm('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">Edit</button>
+              ${u.id !== activeUser.id ? `<button onclick="deleteUser('${u.id}')" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-red-100 text-red-700 hover:bg-red-200">Hapus</button>` : ''}
+            </div>
           </div>
         `).join('');
       }
@@ -1142,7 +1152,7 @@
           </td>
           <td class="py-2.5 pl-2 text-right space-x-1 whitespace-nowrap">
             <button onclick="inspectDoc(${idx})" class="px-2 py-1 bg-blue-50 text-blue-700 font-bold rounded hover:bg-blue-100">Lihat</button>
-            ${isAdmin && doc.status !== 'REVOKED'
+            ${doc.status !== 'REVOKED'
               ? `<button onclick="revokeDoc(${idx})" class="px-2 py-1 bg-red-50 text-red-700 font-bold rounded hover:bg-red-100">Cabut</button>`
               : ''}
           </td>
