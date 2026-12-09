@@ -80,7 +80,7 @@
       <div class="flex items-center space-x-2 shrink-0">
         <button id="btn-public-login" onclick="openLoginModal()" class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow transition">
           <span>🔒</span>
-          <span>Login Internal UBI</span>
+          <span>Login</span>
         </button>
 
         <div id="authenticated-header-box" class="hidden flex items-center space-x-2">
@@ -346,7 +346,7 @@
         <!-- Validasi Keaslian File PDF -->
         <div class="pt-2 border-t border-slate-100">
           <h3 class="font-extrabold text-sm text-slate-900">Validasi Keaslian File PDF</h3>
-          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda terima untuk mencocokkan sidik jari kriptografi (Hash SHA-256) dengan registri resmi.</p>
+          <p class="text-xs text-slate-600 mt-1 mb-3">Unggah file PDF ber-TTE yang Anda miliki untuk diperiksa keasliannya. </p>
           <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition">
             <span class="text-xs font-bold text-blue-800">📄 Ketuk untuk memilih file PDF (Validasi Hash)</span>
             <input type="file" id="verify-file-input" accept="application/pdf" class="hidden" onchange="validateUploadedFile(event)" />
